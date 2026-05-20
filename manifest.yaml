@@ -1,0 +1,25 @@
+version: "1.0.0"
+requires_harness: ">=0.3.0"
+
+bundles:
+  core:
+    kits:
+      - sn.core-agent
+      - sn.core-rag
+      - sn.telemetry
+      - sn.tools-http
+      - sn.supervisor
+  examples:
+    kits:
+      - sn.eg-support
+      - sn.eg-itops
+      - sn.eg-rag-chat
+      - sn.example-support
+      - sn.example-itops
+  wp-central:
+    kits:
+      - sn.wp-central
+      - sn.wp-preview
+  wp-edge:
+    kits:
+      - sn.wp-edge
