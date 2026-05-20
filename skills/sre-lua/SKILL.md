@@ -280,7 +280,7 @@ sn.test.throws(fn, "message")
 
 Every Lua file gets an auto-spawned `.lua.md` companion (e.g. `assistant.lua.md`) for persistent agentic context. These files survive across executions and can store notes, learned facts, or conversation history for the flow.
 
-Before handoff, run `sentinel kit validate` so missing skill twins or Lua tests are caught early.
+Before handoff, run `sentinel sre validate` and `sentinel sre test <kit>/` so missing skill twins or Lua tests are caught early.
 
 ---
 

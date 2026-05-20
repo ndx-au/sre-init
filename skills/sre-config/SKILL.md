@@ -27,7 +27,8 @@ Backups are a harness-managed subsystem. Backup plans and run history live in th
 ```yaml
 name: "My SRE Project"
 description: "What this SRE does"
-version: "1.0.0"
+version: "0.1.0"              # project semver (written by sentinel sre init)
+sre_init_version: "1.0.0"     # sre-init template set when kits/bundles installed (optional on minimal init)
 
 editor_exts:
   - ".lua"
