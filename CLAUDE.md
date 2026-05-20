@@ -1,59 +1,80 @@
 # Sentinel SRE — Agent Orientation
 
-You are inside a **Sentinel Runtime Environment (SRE)**. This folder of Lua scripts, YAML configs, and templates is executed by a separate Go binary called the **harness**. **You only modify SRE files — never the harness.**
+You are working in a **Sentinel Runtime Environment (SRE)** — Lua, YAML, and templates executed by the **harness** (Go binary). **Modify SRE files only; do not change the Sentinel harness** unless you are explicitly doing harness development.
+
+**Operator manual:** [sre-init docs](https://github.com/ndx-video/sre-init/tree/main/docs) (configuration, flows, API, deployment).
+
+**Local notes (`LOCAL.md`):** If this checkout has a `LOCAL.md` at the repo root, read it for machine-specific paths and maintainer workflow. That file is meant to be **customized per user**, is **not** part of what `sentinel sre init` distributes, and is ordinarily **gitignored** — do not expect it in every clone or in end-user SRE projects.
 
 ```bash
-sentinel harness start -p <path/to/sre> # Start harness (default port 8080)
-sentinel dashboard start               # Start dashboard separately
+sentinel harness start -p <path/to/sre>   # API default :8080
+sentinel dashboard start                  # UI default :9090
+sentinel sre validate                     # before handing off kit changes
 ```
 
-All API responses are **HTTP 200**. Errors appear in the JSON body:
+All API responses use **HTTP 200**; errors are in the JSON body:
+
 ```json
 {"ok": false, "err": "ERR_CODE", "msg": "description"}
 ```
 
-Read `sentinel.yaml` and each kit's `kit.yaml` to understand what this project does.
-Run `sentinel kit validate` before handing off kit changes; it checks manifests, skill twins, tests, and README compatibility notes.
+Read `sentinel.yaml` (project identity, git-tracked) and each kit's `kit.yaml`. Machine-specific ports and secrets live in `.sentinel/config.json` (gitignored) — see skill `sre-config` or the [configuration guide](https://github.com/ndx-video/sre-init/blob/main/docs/configuration.md).
 
 ---
 
-## Directory Structure
+## Project layout
 
 ```
-{ns}.{name}/           # Kit root (e.g. sn.core/)
-  kit.yaml             # Required manifest
-  kit.yaml.md          # Skill twin (auto-spawned)
-  fl/                  # Flows (Lua) — auto-discovered, never list in kit.yaml
-  cn/                  # Connectors (sn.cn.*)
-  md/                  # Modules (sn.md.*)
-  fm/                  # Form definitions (YAML)
-  pg/                  # Page definitions — presence = UI kit
-  tp/                  # Go templates (.html)
-  pb/                  # Public static assets
-  pv/                  # Private files
-  db/                  # Kit-scoped SQLite
-  dc/                  # Documentation
-  sk/                  # Skill files
-
-events.yaml            # Cross-kit form→flow wiring
-sentinel.yaml          # Project config (in git)
-.sentinel/             # Harness runtime — gitignored
-  config.json          # Per-machine infrastructure config
-  state.db             # Execution history, trigger state
-  cms.db               # Content cache
-  vault.db             # Encrypted secrets (if vault enabled)
+sentinel.yaml             # Project config (in git)
+events.yaml               # Optional cross-kit event → flow map
+{namespace}.{name}/       # Kit directories (flat under SRE root)
+.sentinel/                # Harness runtime (gitignored)
 ```
 
-**Skill twins**: Every code file gets an auto-spawned `.md` companion (e.g. `flow.lua` → `flow.lua.md`). They persist context across agent sessions — see the **Skill Twins** section below. Do not delete them.
+Starter bundles (`core`, `examples`, `wp-central`, `wp-edge`) are defined in the [sre-init manifest](https://github.com/ndx-video/sre-init/blob/main/manifest.yaml).
+
+---
+
+## Kit directory structure
+
+```
+{ns}.{name}/              # e.g. sn.core-agent/
+  kit.yaml                # Required manifest (do not list flows here)
+  kit.yaml.md             # Skill twin
+  README.md               # Compatibility matrix required for shipped kits
+  fl/                     # Flows (.lua) — auto-discovered
+  cn/                     # Connectors → sn.cn.{name}.exec(...)
+  md/                     # Modules → sn.md.{name}.proc(...)
+  fm/                     # Forms (YAML)
+  pg/                     # Pages (YAML) — presence implies UI kit
+  tp/                     # Go html/template
+  pb/                     # Public static assets
+  pv/                     # Private files
+  ct/                     # CMS Markdown content
+  dd/                     # Data definitions (schema YAML)
+  db/                     # Kit-scoped SQLite (runtime)
+  dc/                     # Kit documentation
+  sk/                     # Kit-local skill files
+
+events.yaml               # Cross-kit event → flow wiring (SRE root)
+sentinel.yaml             # Project config (in git)
+.sentinel/                # Harness runtime (gitignored)
+  config.json             # Per-machine infra
+  state.db                # Executions, triggers
+  cms.db                  # Content cache
+  vault.db                # Encrypted secrets
+```
+
+**Skill twins:** Every code file has an auto-spawned `.md` companion (`flow.lua` → `flow.lua.md`). Do not delete them. Required workflow below.
 
 ---
 
 ## Flows
 
-Each `.lua` file in `fl/` is auto-discovered. Flow ID: `{ns}-{name}:{flow}` (dots→dashes).
+Each `.lua` in `fl/` is auto-discovered. Flow ID: `{ns}-{name}:{flow}` (dots → dashes).
 
 ```lua
--- sn.core/fl/my-flow.lua  →  ID: sn-core:my-flow
+-- sn.core-agent/fl/assistant.lua  →  sn-core-agent:assistant
 
 triggers = {
   cron("*/5 * * * *"),
@@ -61,96 +82,94 @@ triggers = {
   event("order.created"),
 }
 
-function setup()   end   -- init; error → failed() → cleanup()
-function main(params) end -- core logic (required); params table from trigger
-function cleanup() end   -- always runs
-function failed(err) end -- runs on error
+function setup() end
+function main(params) end   -- required
+function cleanup() end
+function failed(err) end
 ```
 
-Run: `POST /fl/sn-core:my-flow/run`
+Run manually: `POST /fl/sn-core-agent:assistant/run`
+
+Two patterns exist (lifecycle hooks above vs trigger-return handlers); see skill `sre-lua` and harness docs. Prefer lifecycle hooks for cron/webhook/event/manual unless a preset uses the other style.
+
+Scaffold:
+
+```bash
+sentinel sre flow new assistant --kit sn.my-kit --preset agent
+sentinel sre connector new lookup --kit sn.my-kit --preset tool
+sentinel sre module new knowledge --kit sn.my-kit --preset rag
+```
 
 ---
 
-## Lua API
+## Lua API (summary)
+
+Full reference: [Writing flows](https://github.com/ndx-video/sre-init/blob/main/docs/writing-flows.md) and [HTTP API](https://github.com/ndx-video/sre-init/blob/main/docs/http-api.md).
 
 ```lua
 -- Context
-ctx.log("info", "msg", "key", val)     -- debug|info|warn|error
-ctx.get("ns:key")                      -- STUB: always returns nil (state KV not yet wired)
-ctx.set("ns:key", val)                 -- STUB: no-op (state KV not yet wired)
-ctx.secret("key")                      -- vault secret
-ctx.execution_id                       -- current execution UUID
-ctx.flow_name                          -- e.g. "sn-core:my-flow"
-ctx.trigger_type                       -- cron|webhook|event|manual|form
-ctx.params                             -- merged query+body fields (webhook/manual only)
-ctx.req                                -- {method, path, headers, files} (webhook/manual only)
+ctx.log("info", "msg", "key", val)
+ctx.secret("key")
+ctx.execution_id
+ctx.flow_name
+ctx.trigger_type       -- cron|webhook|event|manual|form
+ctx.params               -- webhook/manual merged fields
+ctx.req                  -- {method, path, headers, files}
+ctx.fm["kf.sn.core.contact"].email
+ctx.get("ns:key")        -- state KV (when wired)
+ctx.set("ns:key", val)
 
--- HTTP
-sn.http.get(url, opts)                 -- {status, body, headers}
-sn.http.post(url, body, opts)          -- opts: {headers={}, timeout=30}
-
--- JSON
-sn.json.enc(table)                     -- table → JSON string
-sn.json.dec(string)                    -- JSON string → table
-
--- Database (kit-scoped SQLite)
-sn.db.exec("INSERT INTO t VALUES (?, ?)", v1, v2)
-sn.db.query("SELECT * FROM t WHERE id = ?", id)
-sn.db.query_one("SELECT * FROM t WHERE id = ?", id)
-sn.db.transaction(function() ... end)
-
--- Events / Time / Crypto
-sentinel.emit("order.created", {id = 123})
-sn.time.now()                          -- RFC3339
+-- HTTP / JSON / time / crypto
+sn.http.get(url, opts)
+sn.http.post(url, body, opts)
+sn.json.enc(table) / sn.json.dec(string)
+sn.time.now()
 sn.sleep(seconds)
 sn.crypto.hmac_sha256(key, data)
 
--- Backup observation (read-only)
-sn.backup.plans()
-sn.backup.runs({limit=10, status="failed"})
-sn.backup.running()
-sn.backup.status()
+-- Database (kit-scoped SQLite)
+sn.db.exec("INSERT INTO t VALUES (?, ?)", v1, v2)
+sn.db.query(...) / sn.db.query_one(...) / sn.db.transaction(fn)
+
+-- Events
+sentinel.emit("order.created", {id = 123})
+
+-- Connectors & modules (kit-defined)
+sn.cn.http.exec({method="GET", url="..."})
+sn.md.transform.proc({...})
+
+-- AI / memory / RAG (feature-gated; may return "disabled" errors)
+sn.ai.* / sn.memory.* / sn.rag.*
+
+-- WebSocket bus, CMS (when enabled)
+sn.ws.*
+sn.cms.*
+
+-- Backup observation (read-only; scheduling is harness-owned)
+sn.backup.plans() / sn.backup.runs({...}) / sn.backup.running() / sn.backup.status()
 ```
 
-**Sandbox**: Only `base`, `table`, `string`, `math` allowed. All I/O via `sn.*` APIs.
+**Sandbox:** Only `base`, `table`, `string`, `math` (plus curated `sn.*`). No `io.*`, `os.*` (except `os.date`), `require`, or `load`. All I/O through `sn.*`.
 
 ---
 
-## Connectors & Modules
+## Events and forms
 
-```lua
--- Connector: sn.cn.{name}.exec({...})
-sn.cn.http.exec({method="GET", url="https://api.example.com"})
+`events.yaml` at SRE root:
 
--- Module: sn.md.{name}.proc({...})
-sn.md.transform.proc({input=data, template="..."})
-```
-
----
-
-## Events & Forms
-
-`events.yaml` wires events to flows:
 ```yaml
 events:
   order.completed:
     flows: [sn-billing:invoice]
-  kf.sn.core.contact:              # form submission event
+  kf.sn.core.contact:
     flows: [sn-core:handle-contact]
 ```
 
-Emit from Lua: `sentinel.emit("order.completed", {id = 123})`
-Access form data: `ctx.fm["kf.sn.core.contact"].email`
-
-The harness also emits backup lifecycle events:
-- `backup.schedule.synced`
-- `backup.run.started`
-- `backup.run.completed`
-- `backup.run.failed`
+Harness backup lifecycle events: `backup.schedule.synced`, `backup.run.started`, `backup.run.completed`, `backup.run.failed`.
 
 ---
 
-## Key API Routes
+## Key HTTP routes
 
 | Purpose | Route |
 |---------|-------|
@@ -164,117 +183,90 @@ The harness also emits backup lifecycle events:
 | Webhook | `ANY /wh/*` |
 | Secrets | `GET /sc`, `POST /sc` |
 | Backups | `GET /bk/plans`, `GET /bk/runs`, `POST /bk/plans/{id}/run` |
+| CMS JSON | `GET /cm/...` |
+| CMS HTML | `GET /ct/...` |
 
-URL construction: `sn.core/fl/assistant.lua` → `POST /fl/sn-core:assistant/run`
+Path rule: `sn.core-agent/fl/assistant.lua` → `POST /fl/sn-core-agent:assistant/run`. See [HTTP API](https://github.com/ndx-video/sre-init/blob/main/docs/http-api.md).
 
 ---
 
-## Skills
+## Agent skills (`.claude/skills/`)
 
-| Skill | Use When |
+| Skill | Use when |
 |-------|----------|
-| `sre-lua` | Writing flows, sandbox, built-in API |
+| `sre-lua` | Flows, sandbox, APIs, patterns |
 | `sre-triggers` | Cron, webhooks, events, forms |
-| `sre-forms` | Form YAML, field types, templates |
-| `sre-config` | sentinel.yaml + .sentinel/config.json |
+| `sre-forms` | Form YAML, fields, templates |
+| `sre-config` | `sentinel.yaml` + `.sentinel/config.json` |
+| `sre-n8n-converter` | n8n → Sentinel kit conversion |
+Install with init/bundle:
 
-Skills are located in `.claude/skills/` and auto-trigger based on context.
+```bash
+sentinel sre init --with-bundle core
+sentinel sre bundle install core
+```
 
-Bundled starter kits ship with `sentinel init`, including:
-- `sn.core-agent`
-- `sn.core-rag`
-- `sn.tools-http`
-- `sn.supervisor`
-- `sn.eg-support`
-- `sn.eg-itops`
-- `sn.eg-rag-chat`
-- `sn.example-support`
-- `sn.example-itops`
+**Starter kits in `core` bundle:** sn.core-agent, sn.core-rag, sn.telemetry, sn.tools-http, sn.supervisor.
 
-Scaffold presets are available for common workflows:
-- `sentinel flow new assistant --kit sn.my-kit --preset agent`
-- `sentinel connector new lookup --kit sn.my-kit --preset tool`
-- `sentinel module new knowledge --kit sn.my-kit --preset rag`
+**Examples bundle:** sn.eg-support, sn.eg-itops, sn.eg-rag-chat, sn.example-support, sn.example-itops.
 
 ---
 
-## Skill Twins — REQUIRED Agent Workflow
+## Skill twins — required workflow
 
-Every code file has an auto-spawned `.md` companion in the same directory. These **skill twins** persist context across agent sessions — purpose, dependencies, gotchas, design decisions, and change history. They are the primary way agents communicate with future agents.
+Skill twins persist context across agent sessions. **Not optional.**
 
-**This is not optional.** Treat skill twin discipline as a hard requirement.
+### Read before, write after
 
-### Read Before, Write After
+1. **Before** editing any code file, read its `.md` twin (same basename). If missing, note it — create/update after the edit.
+2. **After** meaningful changes, update the twin immediately (not batched at session end).
 
-1. **BEFORE editing any code file**, you MUST read its skill twin first (the `.md` file with the same name). It contains context left by previous agent sessions. If it doesn't exist yet, note this — you will create one after your edit.
-2. **AFTER making meaningful changes**, you MUST update the skill twin immediately. Do this right after the edit — not batched at the end of a session.
-
-### What to Capture
-
-Skill twins answer: *"What does a future agent need to know to work on this file confidently?"*
+### What to capture
 
 | Section | Contents |
 |---------|----------|
-| **Purpose** | What the file does and why it exists |
-| **Dependencies** | Secrets, DB tables, connectors, modules, other flows it calls |
-| **Triggers** | How it's invoked (cron, webhook, event, form, manual) |
-| **Key decisions** | Non-obvious design choices and reasoning |
-| **Gotchas** | Edge cases, ordering constraints, known limitations |
-| **Recent changes** | Date + brief description of significant modifications |
+| Purpose | What the file does and why |
+| Dependencies | Secrets, DB, connectors, modules, other flows |
+| Triggers | cron, webhook, event, form, manual |
+| Key decisions | Non-obvious design choices |
+| Gotchas | Edge cases, limits |
+| Recent changes | Date + short description |
 
-Not every section applies to every file — use judgement.
-
-### Pairing Rule
+### Pairing
 
 ```
 fl/assistant.lua     → fl/assistant.lua.md
 cn/stripe.lua        → cn/stripe.lua.md
 fm/contact.yaml      → fm/contact.yaml.md
 kit.yaml             → kit.yaml.md
-sentinel.yaml        → sentinel.yaml.md
 ```
 
-### When Not to Update
-
-- Trivial whitespace / formatting changes
-- If the twin already accurately describes the current state
+Skip updates only for trivial formatting or when the twin already matches.
 
 ---
 
-## Proactive Skill & Documentation Improvement
+## Proactive documentation
 
-Agents MUST take initiative to keep skills and documentation accurate as the project evolves. This is a core responsibility — not something the user should need to ask for.
+Agents maintain docs as they work:
 
-### When to Act
+1. Fix stale skill twins and `.claude/skills/` when behavior changes.
+2. Create missing twins for code you touch.
+3. Propose new skills for recurring patterns (ask user first).
+4. Flag or fix `CLAUDE.md` / kit README drift.
 
-During any session, actively look for these opportunities:
-
-1. **Stale skill twins** — If a twin describes behavior that no longer matches the code, fix it.
-2. **Missing skill twins** — If a code file has no `.md` companion and you're working in the area, create one.
-3. **Outdated `.claude/skills/`** — If a skill file describes old behavior after your changes, update it and flag the change.
-4. **Missing skills** — If you notice a pattern or workflow that agents would benefit from having documented, **propose creating a new skill**. Describe what it would cover and ask the user for approval.
-5. **CLAUDE.md drift** — If this file describes patterns or conventions that have changed, flag it.
-
-### How to Act
-
-- **Small fixes** (stale names, corrected references): Just fix them. Mention briefly: *"Updated skill twin for X."*
-- **Meaningful updates** (new sections, changed architecture): Fix them and explain what changed.
-- **New skills or structural changes**: Propose to the user before creating.
-
-### The Goal
-
-Every agent session should leave the project's documentation **more accurate than it found it**. Agents are active maintainers of skills, not passive consumers. The user should not need to remember to ask — agents surface improvements naturally as they encounter drift.
+Small fixes: apply silently and mention briefly. Structural changes: propose first.
 
 ---
 
-## Common Mistakes
+## Common mistakes
 
-1. **Listing flows in kit.yaml** — flows auto-discover from `fl/`
-2. **String concat in SQL** — always use parameterized queries `(?, ?)`
-3. **Missing events.yaml entry** — forms won't trigger flows without it
-4. **Forgetting namespace guard** — `sn.cn = sn.cn or {}` before adding
-5. **HTTP error status codes** — always 200, errors in body
-6. **Deleting skill twins** — `.md` files are auto-managed
-7. **Trying to run long-lived operational work inside flows** — backups stay harness-owned; flows should observe them via `sn.backup` and backup events
-8. **Skipping skill twins** — MUST read `.md` twin before editing, MUST update twin after editing
-9. **Ignoring stale documentation** — if you see drift in skills/twins/CLAUDE.md, fix it or flag it
+1. **Listing flows in `kit.yaml`** — flows auto-discover from `fl/`
+2. **SQL string concat** — use `(?, ?)` placeholders
+3. **Missing `events.yaml` entry** — forms won't trigger flows
+4. **Namespace guard** — `sn.cn = sn.cn or {}` before defining connectors
+5. **HTTP error status codes** — always 200; errors in JSON body
+6. **Deleting skill twins** — auto-managed companions
+7. **Long-lived ops in flows** — backups are harness-owned; observe via `sn.backup` and events
+8. **Skipping skill twins** — read before edit, update after
+9. **Ignoring `sentinel sre validate`** — run before handoff on kit changes
+10. **Shipping unfinished kits** — only production-ready kits belong in release bundles
