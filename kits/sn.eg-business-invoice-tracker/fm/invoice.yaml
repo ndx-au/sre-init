@@ -1,0 +1,44 @@
+name: invoice
+description: Record or update an invoice.
+page: home
+fields:
+  - name: invoice_number
+    type: text
+    label: Invoice Number
+    required: true
+    placeholder: INV-2048
+  - name: client_name
+    type: text
+    label: Client Name
+    required: true
+    placeholder: Northwind Health
+  - name: contact_email
+    type: text
+    label: Billing Contact
+    required: true
+    placeholder: finance@northwind.example
+  - name: amount
+    type: number
+    label: Amount
+    required: true
+    default: 1250
+  - name: currency
+    type: text
+    label: Currency
+    required: true
+    default: USD
+  - name: due_date
+    type: text
+    label: Due Date
+    required: true
+    default: 2026-03-31
+  - name: status
+    type: text
+    label: Status
+    required: true
+    default: sent
+  - name: notes
+    type: textarea
+    label: Notes
+    required: false
+on-submit: invoice-result

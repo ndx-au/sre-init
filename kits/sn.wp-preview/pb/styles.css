@@ -1,0 +1,161 @@
+/* sn.wp-preview base styles */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  line-height: 1.6;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+.sn-preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  background: #fef3cd;
+  border-bottom: 2px solid #ffc107;
+  color: #856404;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sn-preview-content {
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.sn-preview-content h1 {
+  font-size: 2rem;
+  margin: 0 0 1.5rem;
+  line-height: 1.2;
+}
+
+.sn-preview-content .entry-content {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.sn-preview-content .entry-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Site header */
+.sn-site-header {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.sn-home-link {
+  color: #1a1a1a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Content container */
+.sn-content {
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* Post styles */
+.sn-post-header {
+  margin-bottom: 2rem;
+}
+
+.sn-post-header h1 {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+}
+
+.sn-post-meta {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.sn-post-meta .sn-author::after {
+  content: " \00b7  ";
+}
+
+.sn-post-categories {
+  margin-top: 0.5rem;
+}
+
+.sn-category {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  margin: 0.15rem 0.25rem 0.15rem 0;
+  background: #f0f0f0;
+  border-radius: 3px;
+  color: #444;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.sn-post-content {
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.sn-post-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Listing styles */
+.sn-categories {
+  margin-bottom: 1.5rem;
+}
+
+.sn-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.sn-post-summary h2 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.sn-post-summary h2 a {
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.sn-post-summary h2 a:hover {
+  text-decoration: underline;
+}
+
+.sn-excerpt {
+  color: #555;
+  line-height: 1.6;
+}
+
+.sn-post-count {
+  margin-top: 2rem;
+  color: #999;
+  font-size: 0.875rem;
+}
+
+/* Not found */
+.sn-not-found {
+  text-align: center;
+  padding: 3rem 0;
+}
+
+.sn-not-found h1 {
+  color: #999;
+}

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Example Multimodal RAG Demo</title>
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --surface: rgba(255, 251, 245, 0.86);
+        --surface-2: rgba(240, 233, 219, 0.92);
+        --text: #1f2933;
+        --muted: #5b6470;
+        --border: rgba(31, 41, 51, 0.12);
+        --accent: #d96c06;
+        --accent-2: #116466;
+        --shadow: 0 24px 40px rgba(73, 56, 35, 0.14);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(217,108,6,0.18), transparent 20%),
+          radial-gradient(circle at bottom right, rgba(17,100,102,0.18), transparent 24%),
+          linear-gradient(180deg, #f7f2e9 0%, #efe7d8 100%);
+      }
+      .page {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 28px auto;
+        display: grid;
+        gap: 22px;
+      }
+      .hero, .panel, .metric {
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .hero {
+        padding: 28px;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+      .eyebrow {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.78rem;
+      }
+      h1, h2, h3, p { margin: 0; }
+      h1 { font-family: "Space Grotesk", "IBM Plex Sans", sans-serif; font-size: clamp(2.2rem, 5vw, 3.6rem); }
+      .hero-copy p { margin-top: 12px; max-width: 720px; color: var(--muted); line-height: 1.7; }
+      .preset-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .preset, .metric, .panel {
+        padding: 20px;
+      }
+      .preset {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface-2);
+      }
+      .preset strong { display: block; margin-bottom: 6px; font-size: 0.96rem; }
+      .preset span { color: var(--muted); font-size: 0.9rem; line-height: 1.5; display: block; }
+      .metrics {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .metric .label {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.78rem;
+      }
+      .metric strong { display: block; margin-top: 8px; font-size: 1.8rem; }
+      .grid {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+      label { display: grid; gap: 8px; font-size: 0.92rem; color: var(--muted); }
+      input, textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--text);
+        padding: 13px 14px;
+        font: inherit;
+      }
+      textarea { min-height: 180px; resize: vertical; }
+      button, .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 0;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button.secondary {
+        background: rgba(255,255,255,0.7);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      ul {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      code {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        background: rgba(17,100,102,0.08);
+        padding: 2px 6px;
+        border-radius: 999px;
+      }
+      @media (max-width: 980px) {
+        .hero, .grid { grid-template-columns: 1fr; }
+        .preset-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Sentinel Example Kit</div>
+          <h1>Multimodal RAG Demo</h1>
+          <p>Use this page to validate modality-aware retrieval against a live Sentinel corpus. It is built for operators who want to separate screenshot lookup, PDF evidence, and media-backed search from plain text runbooks.</p>
+          <div style="display:flex; gap:12px; margin-top:18px; flex-wrap:wrap;">
+            <a class="button" href="/rag">Open Harness RAG Console</a>
+            <a class="button secondary" href="/storage">Review Watch Folders</a>
+          </div>
+        </div>
+        <div class="preset-grid">
+          <div class="preset">
+            <strong>Image Retrieval</strong>
+            <span>Query: "show the deployment approval screenshot"</span>
+          </div>
+          <div class="preset">
+            <strong>PDF Retrieval</strong>
+            <span>Query: "find the vendor policy pdf for retention exceptions"</span>
+          </div>
+          <div class="preset">
+            <strong>Audio Retrieval</strong>
+            <span>Query: "which call segment discussed failover ownership"</span>
+          </div>
+          <div class="preset">
+            <strong>Video Retrieval</strong>
+            <span>Query: "find the demo clip showing the alert suppression toggle"</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <article class="metric">
+          <div class="label">Core Surface</div>
+          <strong>sn.rag</strong>
+          <div class="eyebrow" style="margin-top:8px;">Live retrieval path</div>
+        </article>
+        <article class="metric">
+          <div class="label">Primary Filter</div>
+          <strong>modalities</strong>
+          <div class="eyebrow" style="margin-top:8px;">image, pdf, audio, video</div>
+        </article>
+        <article class="metric">
+          <div class="label">Best Input</div>
+          <strong>watch folders</strong>
+          <div class="eyebrow" style="margin-top:8px;">media-backed corpus</div>
+        </article>
+        <article class="metric">
+          <div class="label">Output</div>
+          <strong>citations</strong>
+          <div class="eyebrow" style="margin-top:8px;">operator-friendly evidence</div>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="eyebrow">Lookup</div>
+          <h2 style="margin-top:8px; font-family:'Space Grotesk', sans-serif;">Run a modality-aware query</h2>
+          <form action="/kt/sn/eg-rag-multimodal/fm/query" method="post" style="margin-top:18px; display:grid; gap:14px;">
+            <label for="query">Query
+              <textarea id="query" name="query">show the deployment approval screenshot</textarea>
+            </label>
+            <label for="modalities">Modalities
+              <input id="modalities" name="modalities" type="text" value="image" placeholder="text, image, pdf, audio, video">
+            </label>
+            <label for="source_prefixes">Source Prefixes
+              <input id="source_prefixes" name="source_prefixes" type="text" value="watch:wf-1/" placeholder="watch:wf-1/, manual:">
+            </label>
+            <label for="limit">Limit
+              <input id="limit" name="limit" type="number" value="5">
+            </label>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit">Search Corpus</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="eyebrow">What this validates</div>
+          <h2 style="margin-top:8px; font-family:'Space Grotesk', sans-serif;">Phase 5 to Phase 6 handoff</h2>
+          <ul>
+            <li>Form-driven modality filters passed into `sn.rag.search` through `sn.core-rag`.</li>
+            <li>Mixed media results rendered with explicit evidence types instead of collapsing everything into text.</li>
+            <li>Source-prefix targeting for specific watch-folder inboxes or manual corpora.</li>
+            <li>Deterministic citation output that operators can paste into incident notes or audits.</li>
+          </ul>
+          <p style="margin-top:16px; color:var(--muted); line-height:1.7;">If you want a focused UAT loop, start with a watched folder containing a screenshot, a PDF, and one short audio clip. Then query each modality in isolation before trying mixed retrieval.</p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

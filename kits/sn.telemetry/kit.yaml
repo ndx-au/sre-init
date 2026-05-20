@@ -1,0 +1,8 @@
+name: sn.telemetry
+description: Starter telemetry kit for Sentinel operational awareness events.
+namespace: sn
+kit-name: telemetry
+version: "1.0.0"
+author: "Sentinel"
+public: true
+protected: false

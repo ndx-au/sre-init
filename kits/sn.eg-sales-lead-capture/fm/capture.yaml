@@ -1,0 +1,29 @@
+name: capture
+description: Capture or update a sales lead.
+page: home
+fields:
+  - name: full_name
+    type: text
+    label: Full Name
+    required: true
+    placeholder: Alex Morgan
+  - name: email
+    type: text
+    label: Work Email
+    required: true
+    placeholder: alex@northstar-systems.com
+  - name: company
+    type: text
+    label: Company
+    required: true
+    placeholder: Northstar Systems
+  - name: source
+    type: text
+    label: Source
+    required: true
+    default: website-demo
+  - name: inquiry
+    type: textarea
+    label: Inquiry
+    required: true
+on-submit: capture-result

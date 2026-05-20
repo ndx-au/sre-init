@@ -1,0 +1,6 @@
+name: sn.tools-http
+description: Tool-oriented HTTP starter kit with JSON request helpers and model-callable tool definitions.
+namespace: sn
+kit-name: tools-http
+version: "1.0.0"
+author: "Sentinel"

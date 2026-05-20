@@ -1,0 +1,17 @@
+name: sn.eg-rag-chat
+description: Example retrieval-backed chat app that exercises sn.rag, sn.ai, sn.memory, and form workflows.
+namespace: sn
+kit-name: eg-rag-chat
+version: "1.0.0"
+author: "Sentinel"
+
+dependencies:
+  kits:
+    sn.core-agent: ">=1.0.0"
+    sn.core-rag: ">=1.0.0"
+
+events:
+  kf.sn.eg-rag-chat.chat:
+    description: Route chat form submissions into the retrieval-backed chat flow.
+    flows:
+      - sn-eg-rag-chat:chat_submit

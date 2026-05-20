@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ if .post }}{{ .post.title }}{{ else }}Post Not Found{{ end }}</title>
+    <link rel="stylesheet" href="/kt/sn/wp-preview/pb/styles.css">
+</head>
+<body>
+    <header class="sn-site-header">
+        <nav>
+            <a href="/kt/sn/wp-preview/pg/listing" class="sn-home-link">Home</a>
+        </nav>
+    </header>
+    <main class="sn-content">
+        {{ if .post }}
+        <article class="sn-post">
+            <header class="sn-post-header">
+                <h1>{{ .post.title }}</h1>
+                <div class="sn-post-meta">
+                    {{ if .post.author_name }}<span class="sn-author">{{ .post.author_name }}</span>{{ end }}
+                    {{ if .post.date_gmt }}<time datetime="{{ .post.date_gmt }}">{{ .post.date_gmt }}</time>{{ end }}
+                </div>
+                {{ if .categories }}
+                <div class="sn-post-categories">
+                    {{ range .categories }}<a href="#" class="sn-category">{{ .name }}</a>{{ end }}
+                </div>
+                {{ end }}
+            </header>
+            <div class="sn-post-content entry-content">
+                {{ .post.content }}
+            </div>
+        </article>
+        {{ else }}
+        <div class="sn-not-found">
+            <h1>Post Not Found</h1>
+            <p>The requested post could not be found.</p>
+            <a href="/kt/sn/wp-preview/pg/listing">Back to posts</a>
+        </div>
+        {{ end }}
+    </main>
+</body>
+</html>

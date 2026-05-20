@@ -1,0 +1,6 @@
+name: sn.example-support
+description: Example support kit with ticket policy and customer-facing response flow defaults.
+namespace: sn
+kit-name: example-support
+version: "1.0.0"
+author: "Sentinel"

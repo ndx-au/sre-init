@@ -1,0 +1,8 @@
+name: sn.wp-edge
+description: Public-rendering WordPress edge starter for Sentinel.
+namespace: sn
+kit-name: wp-edge
+version: "1.0.0"
+author: "Sentinel"
+public: true
+protected: false

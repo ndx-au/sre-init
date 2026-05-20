@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Example RAG Chat Reply</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(139,92,246,0.24), transparent 24%),
+          radial-gradient(circle at top right, rgba(6,182,212,0.18), transparent 24%),
+          linear-gradient(180deg, #020617 0%, #0f172a 100%);
+        color: #e5e7eb;
+      }
+      .wrap {
+        width: min(1120px, calc(100vw - 32px));
+        margin: 30px auto;
+        display: grid;
+        gap: 20px;
+      }
+      .panel {
+        border-radius: 22px;
+        border: 1px solid rgba(148,163,184,0.18);
+        background: rgba(15,23,42,0.82);
+        box-shadow: 0 24px 48px rgba(15,23,42,0.35);
+        padding: 22px;
+      }
+      .eyebrow, .muted { color: #94a3b8; }
+      .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.82rem; }
+      .hero { display:flex; justify-content:space-between; gap:16px; align-items:end; }
+      .hero h1 { margin: 8px 0 10px; }
+      .metrics { display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+      .metric strong { display:block; font-size:1.7rem; margin-top:8px; }
+      .metric .label { color:#94a3b8; text-transform:uppercase; letter-spacing:0.12em; font-size:0.8rem; }
+      .grid { display:grid; gap:20px; grid-template-columns: 1.15fr 0.85fr; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .bubble {
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(148,163,184,0.14);
+        background: rgba(2,6,23,0.68);
+        margin-top: 12px;
+        white-space: pre-wrap;
+      }
+      ul { margin: 0; padding-left: 18px; }
+      code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
+      pre {
+        margin: 0;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(2,6,23,0.72);
+        border: 1px solid rgba(148,163,184,0.16);
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      @media (max-width: 1040px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    {{ $flow := index . "sn-eg-rag-chat:chat_submit" }}
+    <main class="wrap">
+      <section class="panel hero">
+        <div>
+          <div class="eyebrow">RAG Example Result</div>
+          <h1>Chat response</h1>
+          <p class="muted">This render shows whether the reply came from live `sn.ai` or the deterministic fallback path, plus the retrieval payload used to answer the prompt.</p>
+        </div>
+        <a class="button" href="/kt/sn/eg-rag-chat/">Ask another question</a>
+      </section>
+
+      <section class="metrics">
+        <article class="panel metric">
+          <div class="label">Session</div>
+          <strong>{{ $flow.session_id }}</strong>
+          <div class="muted">Conversation key</div>
+        </article>
+        <article class="panel metric">
+          <div class="label">Mode</div>
+          <strong>{{ if $flow.used_ai }}live-ai{{ else }}fallback{{ end }}</strong>
+          <div class="muted">Execution path</div>
+        </article>
+        <article class="panel metric">
+          <div class="label">Retrieved Chunks</div>
+          <strong>{{ $flow.retrieval_count }}</strong>
+          <div class="muted">Context fragments merged</div>
+        </article>
+        <article class="panel metric">
+          <div class="label">Model</div>
+          <strong>{{ if $flow.ai_model }}{{ $flow.ai_model }}{{ else }}fallback{{ end }}</strong>
+          <div class="muted">Provider model used</div>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="eyebrow">Assistant Reply</div>
+          <div class="bubble">{{ $flow.reply }}</div>
+
+          <div style="margin-top:18px;">
+            <div class="eyebrow">Prompt</div>
+            <div class="bubble">{{ $flow.user_message }}</div>
+          </div>
+
+          {{ if $flow.citations }}
+          <div style="margin-top:18px;">
+            <div class="eyebrow">Citations</div>
+            <ul class="muted" style="line-height:1.8;">
+              {{ range $flow.citations }}
+              <li>{{ . }}</li>
+              {{ end }}
+            </ul>
+          </div>
+          {{ end }}
+        </article>
+
+        <article class="panel">
+          <div class="eyebrow">Telemetry</div>
+          <ul class="muted" style="line-height:1.9; margin-top:10px;">
+            {{ if $flow.ai_usage }}
+            <li><strong>Tokens:</strong> in={{ $flow.ai_usage.input_tokens }}, out={{ $flow.ai_usage.output_tokens }}, total={{ $flow.ai_usage.total_tokens }}</li>
+            {{ if $flow.ai_usage.cost_available }}<li><strong>Estimated Cost:</strong> {{ $flow.token_cost }}</li>{{ end }}
+            {{ end }}
+            {{ if $flow.ai_error }}<li><strong>AI Error:</strong> {{ $flow.ai_error }}</li>{{ end }}
+            {{ if $flow.rag_error }}<li><strong>RAG Error:</strong> {{ $flow.rag_error }}</li>{{ end }}
+            {{ if $flow.memory_status }}<li><strong>Memory Messages:</strong> {{ $flow.memory_status.total_messages }}</li>{{ end }}
+            <li><strong>Transcript Items:</strong> {{ $flow.transcript_count }}</li>
+          </ul>
+
+          <div style="margin-top:18px;">
+            <div class="eyebrow">Transcript</div>
+            <pre>{{ range $flow.transcript }}{{ .role }}: {{ .content }}
+{{ end }}</pre>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

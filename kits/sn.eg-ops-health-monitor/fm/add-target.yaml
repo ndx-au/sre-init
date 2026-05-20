@@ -1,0 +1,25 @@
+name: add-target
+description: Register or update a health-check target.
+page: home
+fields:
+  - name: name
+    type: text
+    label: Name
+    required: true
+    placeholder: Target name
+  - name: url
+    type: text
+    label: URL
+    required: true
+    placeholder: http://localhost:8085/hl
+  - name: expected_status
+    type: number
+    label: Expected Status
+    required: true
+    default: 200
+  - name: timeout_seconds
+    type: number
+    label: Timeout Seconds
+    required: true
+    default: 5
+on-submit: add-target-result

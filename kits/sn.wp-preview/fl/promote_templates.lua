@@ -1,0 +1,32 @@
+-- promote_templates.lua — Copy renderable assets from wp-preview to dispatch folder.
+--
+-- Promotes Go templates, page definitions, and static assets from the
+-- sn.wp-preview kit to the dispatch folder at _data/wp-edge-kit/.
+-- Edge nodes sync from this folder via rsync/SSH.
+--
+-- This is a convenience flow. The same operation can be done manually:
+--   cp -r sn.wp-preview/tp/ _data/wp-edge-kit/tp/
+--   cp -r sn.wp-preview/pb/ _data/wp-edge-kit/pb/
+--   cp -r sn.wp-preview/pg/ _data/wp-edge-kit/pg/
+
+function main(params)
+  -- This flow requires a runtime helper for file operations.
+  -- For now, log the intent and return instructions.
+  -- A future runtime addition (sn.fs.copy or sn.exec) will automate this.
+
+  ctx.log("info", "template promotion requested")
+
+  local dirs = {"tp", "pb", "pg"}
+  local source_kit = "sn.wp-preview"
+  local dispatch = "_data/wp-edge-kit"
+
+  return {
+    ok = true,
+    action = "promote_templates",
+    source = source_kit,
+    destination = dispatch,
+    dirs = dirs,
+    instructions = "Run manually: for d in tp pb pg; do cp -r " .. source_kit .. "/$d/ " .. dispatch .. "/$d/; done",
+    note = "Automated file copy will be available when sn.fs API is added to the runtime.",
+  }
+end

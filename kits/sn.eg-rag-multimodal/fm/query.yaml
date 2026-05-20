@@ -1,0 +1,25 @@
+name: query
+description: Search a multimodal RAG corpus by query, modality, and source scope.
+page: home
+fields:
+  - name: query
+    type: textarea
+    label: Query
+    required: true
+    default: show the deployment approval screenshot
+  - name: modalities
+    type: text
+    label: Modalities
+    required: false
+    default: image
+  - name: source_prefixes
+    type: text
+    label: Source Prefixes
+    required: false
+    default: watch:wf-1/
+  - name: limit
+    type: number
+    label: Result Limit
+    required: false
+    default: 5
+on-submit: query-result

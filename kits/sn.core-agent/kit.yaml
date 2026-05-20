@@ -1,0 +1,6 @@
+name: sn.core-agent
+description: Standard agent starter kit with persona templates, memory wrappers, and webhook normalization.
+namespace: sn
+kit-name: core-agent
+version: "1.0.0"
+author: "Sentinel"

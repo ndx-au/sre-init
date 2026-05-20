@@ -1,0 +1,75 @@
+name: sn.eg-ops-health-monitor
+description: Example operations health monitor with scheduled checks, stored history, and challenger-friendly status endpoints.
+namespace: sn
+kit-name: eg-ops-health-monitor
+version: "1.0.0"
+author: "Sentinel"
+public: true
+protected: false
+
+database:
+  enabled: true
+  tables:
+    - name: monitor_targets
+      columns:
+        - name: id
+          type: INTEGER
+          primary_key: true
+        - name: name
+          type: TEXT
+        - name: url
+          type: TEXT
+        - name: expected_status
+          type: INTEGER
+          default: "200"
+        - name: timeout_seconds
+          type: INTEGER
+          default: "5"
+        - name: enabled
+          type: BOOLEAN
+          default: "1"
+        - name: created_at
+          type: DATETIME
+          default: "CURRENT_TIMESTAMP"
+    - name: monitor_runs
+      columns:
+        - name: id
+          type: INTEGER
+          primary_key: true
+        - name: target_id
+          type: INTEGER
+        - name: target_name
+          type: TEXT
+        - name: url
+          type: TEXT
+        - name: expected_status
+          type: INTEGER
+        - name: status_code
+          type: INTEGER
+        - name: ok
+          type: BOOLEAN
+        - name: error_message
+          type: TEXT
+        - name: checked_at
+          type: DATETIME
+          default: "CURRENT_TIMESTAMP"
+
+pages:
+  - name: home
+    path: /
+    title: Ops Health Monitor
+    layout: default
+    sidebar: false
+    requires_auth: false
+
+events:
+  kf.sn.eg-ops-health-monitor.add-target:
+    description: Route target registration form submissions into the target upsert flow.
+    flows:
+      - sn-eg-ops-health-monitor:add_target
+
+navigation:
+  primary:
+    - name: Home
+      path: home
+      icon: monitor_heart

@@ -1,0 +1,8 @@
+name: sn.wp-central
+description: Managed-core WordPress control-plane starter for Sentinel.
+namespace: sn
+kit-name: wp-central
+version: "1.0.0"
+author: "Sentinel"
+public: false
+protected: true

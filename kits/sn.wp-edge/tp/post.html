@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ if .post }}{{ .post.title }}{{ else }}Post Not Found{{ end }}</title>
+    <link rel="stylesheet" href="/kt/sn/wp-edge/pb/styles.css">
+</head>
+<body>
+    <main class="sn-content">
+        {{ if .post }}
+        <article class="sn-post">
+            <h1>{{ .post.title }}</h1>
+            <div class="sn-post-meta">
+                {{ if .post.author_name }}<span>{{ .post.author_name }}</span>{{ end }}
+                {{ if .post.date_gmt }}<time>{{ .post.date_gmt }}</time>{{ end }}
+            </div>
+            <div class="entry-content">{{ .post.content }}</div>
+        </article>
+        {{ else }}
+        <p>Post not found.</p>
+        {{ end }}
+    </main>
+</body>
+</html>

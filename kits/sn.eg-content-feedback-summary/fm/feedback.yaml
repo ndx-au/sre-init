@@ -1,0 +1,27 @@
+name: feedback
+description: Submit product feedback for rolling summary generation.
+page: home
+fields:
+  - name: name
+    type: text
+    label: Name
+    required: true
+  - name: email
+    type: text
+    label: Email
+    required: true
+  - name: rating
+    type: number
+    label: Rating (1-5)
+    required: true
+    default: 4
+  - name: area
+    type: text
+    label: Area
+    required: true
+    default: dashboard
+  - name: message
+    type: textarea
+    label: Feedback
+    required: true
+on-submit: feedback-result

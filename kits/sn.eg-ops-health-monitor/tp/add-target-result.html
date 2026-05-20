@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Target Saved</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(59,130,246,0.25), transparent 28%),
+          linear-gradient(180deg, #020617 0%, #0f172a 100%);
+        color: #e5e7eb;
+      }
+      .card {
+        width: min(680px, calc(100vw - 32px));
+        padding: 28px;
+        border-radius: 24px;
+        border: 1px solid rgba(148,163,184,0.18);
+        background: rgba(15,23,42,0.82);
+        box-shadow: 0 24px 48px rgba(15,23,42,0.35);
+      }
+      .eyebrow, p { color: #94a3b8; }
+      .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.82rem; }
+      h1 { margin: 8px 0 12px; }
+      dl { display: grid; grid-template-columns: 170px 1fr; gap: 10px 16px; }
+      dt { color: #94a3b8; }
+      dd { margin: 0; }
+      code { font-family: "JetBrains Mono", ui-monospace, monospace; }
+      .actions { display: flex; gap: 12px; margin-top: 24px; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .primary { background: linear-gradient(135deg, #3b82f6, #0ea5e9); color: white; }
+      .secondary { border: 1px solid rgba(148,163,184,0.18); color: #e5e7eb; }
+    </style>
+  </head>
+  <body>
+    {{ $flow := index . "sn-eg-ops-health-monitor:add_target" }}
+    <section class="card">
+      <div class="eyebrow">Ops Automation</div>
+      <h1>Target {{ if eq $flow.action "updated" }}updated{{ else }}created{{ end }}</h1>
+      <p>The health target has been saved in the kit-scoped registry and will be included in scheduled and manual probe runs.</p>
+      <dl>
+        <dt>Name</dt>
+        <dd>{{ $flow.name }}</dd>
+        <dt>URL</dt>
+        <dd><code>{{ $flow.url }}</code></dd>
+        <dt>Action</dt>
+        <dd>{{ $flow.action }}</dd>
+        <dt>Target ID</dt>
+        <dd>{{ $flow.target_id }}</dd>
+      </dl>
+      <div class="actions">
+        <a class="button primary" href="/kt/sn/eg-ops-health-monitor/">Return to Monitor</a>
+        <a class="button secondary" href="/wh/ops-health/status">Open JSON Status</a>
+      </div>
+    </section>
+  </body>
+</html>

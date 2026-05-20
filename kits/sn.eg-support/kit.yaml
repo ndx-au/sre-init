@@ -1,0 +1,6 @@
+name: sn.eg-support
+description: Example support kit with ticket policy and customer-facing response flow defaults.
+namespace: sn
+kit-name: eg-support
+version: "1.0.0"
+author: "Sentinel"

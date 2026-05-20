@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog</title>
+    <link rel="stylesheet" href="/kt/sn/wp-preview/pb/styles.css">
+</head>
+<body>
+    <header class="sn-site-header">
+        <nav>
+            <a href="/kt/sn/wp-preview/pg/listing" class="sn-home-link">Home</a>
+        </nav>
+    </header>
+    <main class="sn-content">
+        <h1>Latest Posts</h1>
+        {{ if .categories }}
+        <nav class="sn-categories">
+            {{ range .categories }}<a href="#" class="sn-category">{{ .name }}</a>{{ end }}
+        </nav>
+        {{ end }}
+        {{ if .posts }}
+        <div class="sn-post-list">
+            {{ range .posts }}
+            <article class="sn-post-summary">
+                <h2><a href="/kt/sn/wp-preview/pg/post/{{ .slug }}">{{ .title }}</a></h2>
+                <div class="sn-post-meta">
+                    {{ if .author_name }}<span class="sn-author">{{ .author_name }}</span>{{ end }}
+                    {{ if .date_gmt }}<time datetime="{{ .date_gmt }}">{{ .date_gmt }}</time>{{ end }}
+                </div>
+                {{ if .excerpt }}
+                <div class="sn-excerpt">{{ .excerpt }}</div>
+                {{ end }}
+            </article>
+            {{ end }}
+        </div>
+        {{ else }}
+        <p>No posts published yet.</p>
+        {{ end }}
+        {{ if .total_posts }}
+        <div class="sn-post-count">{{ .total_posts }} total posts</div>
+        {{ end }}
+    </main>
+</body>
+</html>

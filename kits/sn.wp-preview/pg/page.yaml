@@ -1,0 +1,13 @@
+name: page
+path: /page/:slug
+title: Page
+description: Single WordPress page rendered from local content.
+cache: true
+variables:
+  slug: |
+    return ctx.get("params.slug") or ""
+  page_content: |
+    local slug = ctx.get("params.slug") or ""
+    if slug == "" then return nil end
+    sn.md.wp_repo.bootstrap()
+    return sn.md.wp_repo.get_content_by_slug("page", slug)

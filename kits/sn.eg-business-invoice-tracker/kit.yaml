@@ -1,0 +1,12 @@
+name: sn.eg-business-invoice-tracker
+description: Example invoice tracker kit inspired by n8n billing workflows.
+namespace: sn
+kit-name: eg-business-invoice-tracker
+version: "1.0.0"
+author: "Sentinel"
+
+events:
+  kf.sn.eg-business-invoice-tracker.invoice:
+    description: Route invoice form submissions into the invoice ledger flow.
+    flows:
+      - sn-eg-business-invoice-tracker:record_invoice

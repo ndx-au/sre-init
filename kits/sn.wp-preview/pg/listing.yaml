@@ -1,0 +1,15 @@
+name: listing
+path: /
+title: WordPress post listing
+description: WordPress post listing — homepage showing recent published posts.
+cache: true
+variables:
+  posts: |
+    sn.md.wp_repo.bootstrap()
+    return sn.md.wp_repo.list_content("post", {status = "publish", limit = 20, offset = 0})
+  categories: |
+    sn.md.wp_repo.bootstrap()
+    return sn.md.wp_repo.list_taxonomies("category")
+  total_posts: |
+    sn.md.wp_repo.bootstrap()
+    return sn.md.wp_repo.content_count("post", "publish")

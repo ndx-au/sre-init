@@ -1,0 +1,6 @@
+name: sn.supervisor
+description: Supervisor starter kit with intent routing and triage trace envelopes.
+namespace: sn
+kit-name: supervisor
+version: "1.0.0"
+author: "Sentinel"

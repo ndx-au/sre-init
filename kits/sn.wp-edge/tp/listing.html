@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog</title>
+    <link rel="stylesheet" href="/kt/sn/wp-edge/pb/styles.css">
+</head>
+<body>
+    <main class="sn-content">
+        <h1>Latest Posts</h1>
+        {{ if .posts }}
+        <div class="sn-post-list">
+            {{ range .posts }}
+            <article class="sn-post-summary">
+                <h2><a href="/kt/sn/wp-edge/pg/post/{{ .slug }}">{{ .title }}</a></h2>
+                {{ if .excerpt }}<p>{{ .excerpt }}</p>{{ end }}
+            </article>
+            {{ end }}
+        </div>
+        {{ else }}
+        <p>No posts yet.</p>
+        {{ end }}
+    </main>
+</body>
+</html>

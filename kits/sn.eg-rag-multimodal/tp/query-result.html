@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multimodal RAG Result</title>
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --surface: rgba(255, 251, 245, 0.88);
+        --text: #1f2933;
+        --muted: #5b6470;
+        --border: rgba(31, 41, 51, 0.12);
+        --accent: #116466;
+        --accent-2: #d96c06;
+        --shadow: 0 24px 40px rgba(73, 56, 35, 0.14);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(217,108,6,0.16), transparent 20%),
+          radial-gradient(circle at bottom right, rgba(17,100,102,0.18), transparent 24%),
+          linear-gradient(180deg, #f7f2e9 0%, #efe7d8 100%);
+      }
+      .wrap {
+        width: min(1160px, calc(100vw - 32px));
+        margin: 28px auto;
+        display: grid;
+        gap: 20px;
+      }
+      .panel, .metric, .result {
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .panel, .result { padding: 22px; }
+      .hero { display:flex; justify-content:space-between; gap:16px; align-items:end; }
+      .eyebrow {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.78rem;
+      }
+      .metrics {
+        display:grid;
+        gap:16px;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      }
+      .metric { padding: 20px; }
+      .metric strong { display:block; margin-top:8px; font-size:1.8rem; }
+      .metric .label { color:var(--muted); text-transform:uppercase; letter-spacing:0.14em; font-size:0.78rem; }
+      .grid {
+        display:grid;
+        gap:20px;
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+      .button {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:12px 16px;
+        border-radius:16px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color:#fff;
+        text-decoration:none;
+        font-weight:700;
+      }
+      .pill {
+        display:inline-flex;
+        align-items:center;
+        padding:6px 10px;
+        border-radius:999px;
+        background: rgba(17,100,102,0.12);
+        color:#0d4f50;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+      .result { display:grid; gap:14px; }
+      .result pre, pre {
+        margin:0;
+        padding:14px;
+        border-radius:16px;
+        background: rgba(255,255,255,0.68);
+        border:1px solid var(--border);
+        overflow:auto;
+        white-space:pre-wrap;
+        word-break:break-word;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      ul { margin:0; padding-left:18px; color:var(--muted); line-height:1.8; }
+      @media (max-width: 980px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    {{ $flow := index . "sn-eg-rag-multimodal:query_submit" }}
+    <main class="wrap">
+      <section class="panel hero">
+        <div>
+          <div class="eyebrow">Multimodal Retrieval Result</div>
+          <h1 style="margin:8px 0 10px; font-family:'Space Grotesk', sans-serif;">Evidence review</h1>
+          <p style="margin:0; color:var(--muted); line-height:1.7;">This page shows the exact retrieval summary and citations produced by the modality-aware example flow.</p>
+        </div>
+        <a class="button" href="/kt/sn/eg-rag-multimodal/">Run another query</a>
+      </section>
+
+      <section class="metrics">
+        <article class="metric">
+          <div class="label">Status</div>
+          <strong>{{ if $flow.ok }}ok{{ else }}error{{ end }}</strong>
+          <div class="eyebrow" style="margin-top:8px;">Flow execution</div>
+        </article>
+        <article class="metric">
+          <div class="label">Method</div>
+          <strong>{{ if $flow.summary.method }}{{ $flow.summary.method }}{{ else }}n/a{{ end }}</strong>
+          <div class="eyebrow" style="margin-top:8px;">Retrieval mode</div>
+        </article>
+        <article class="metric">
+          <div class="label">Results</div>
+          <strong>{{ $flow.result_count }}</strong>
+          <div class="eyebrow" style="margin-top:8px;">Returned evidence items</div>
+        </article>
+        <article class="metric">
+          <div class="label">Latency</div>
+          <strong>{{ if $flow.summary.latency_ms }}{{ $flow.summary.latency_ms }}ms{{ else }}n/a{{ end }}</strong>
+          <div class="eyebrow" style="margin-top:8px;">Runtime summary</div>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="eyebrow">Request</div>
+          <h2 style="margin:8px 0 14px; font-family:'Space Grotesk', sans-serif;">Search envelope</h2>
+          <ul>
+            <li><strong>Query:</strong> {{ $flow.query }}</li>
+            <li><strong>Modalities:</strong> {{ if $flow.modalities }}{{ range $flow.modalities }}<span class="pill">{{ . }}</span> {{ end }}{{ else }}<span class="pill">text</span>{{ end }}</li>
+            <li><strong>Source Prefixes:</strong> {{ if $flow.source_prefixes }}{{ range $flow.source_prefixes }}<span class="pill">{{ . }}</span> {{ end }}{{ else }}<span class="pill">any</span>{{ end }}</li>
+          </ul>
+
+          {{ if $flow.error }}
+          <div style="margin-top:16px; padding:16px; border-radius:18px; border:1px solid rgba(217,108,6,0.24); background:rgba(217,108,6,0.12); color:#8a3f00;">
+            {{ $flow.error }}
+          </div>
+          {{ end }}
+
+          {{ if $flow.citation_text }}
+          <div style="margin-top:18px;">
+            <div class="eyebrow">Citations</div>
+            <pre>{{ $flow.citation_text }}</pre>
+          </div>
+          {{ end }}
+        </article>
+
+        <article class="panel">
+          <div class="eyebrow">Result Mix</div>
+          <h2 style="margin:8px 0 14px; font-family:'Space Grotesk', sans-serif;">Modality counts</h2>
+          <ul>
+            {{ range $key, $value := $flow.modality_counts }}
+            <li><strong>{{ $key }}:</strong> {{ $value }}</li>
+            {{ else }}
+            <li>No results returned.</li>
+            {{ end }}
+          </ul>
+        </article>
+      </section>
+
+      <section style="display:grid; gap:18px;">
+        {{ range $flow.results }}
+        <article class="result">
+          <div style="display:flex; justify-content:space-between; gap:16px; align-items:start; flex-wrap:wrap;">
+            <div>
+              <div class="eyebrow">Result</div>
+              <h3 style="margin:8px 0 6px; font-family:'Space Grotesk', sans-serif;">{{ .title }}</h3>
+              <div style="color:var(--muted);">{{ .citation }}</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <span class="pill">{{ .modality }}</span>
+              <span class="pill">score {{ printf "%.3f" .score }}</span>
+            </div>
+          </div>
+          <pre>{{ .content }}</pre>
+        </article>
+        {{ else }}
+        <article class="panel">
+          <div class="eyebrow">Results</div>
+          <p style="margin-top:10px; color:var(--muted);">No results matched the current query envelope.</p>
+        </article>
+        {{ end }}
+      </section>
+    </main>
+  </body>
+</html>

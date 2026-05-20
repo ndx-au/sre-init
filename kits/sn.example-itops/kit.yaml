@@ -1,0 +1,6 @@
+name: sn.example-itops
+description: Example IT operations kit with incident policy and runbook-assisted triage flow.
+namespace: sn
+kit-name: example-itops
+version: "1.0.0"
+author: "Sentinel"

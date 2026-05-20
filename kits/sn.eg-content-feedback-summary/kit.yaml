@@ -1,0 +1,12 @@
+name: sn.eg-content-feedback-summary
+description: Example content kit for summarizing inbound feedback.
+namespace: sn
+kit-name: eg-content-feedback-summary
+version: "1.0.0"
+author: "Sentinel"
+
+events:
+  kf.sn.eg-content-feedback-summary.feedback:
+    description: Route feedback form submissions into the summary workflow.
+    flows:
+      - sn-eg-content-feedback-summary:feedback_submit

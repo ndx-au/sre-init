@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feedback Summary Updated</title>
+    <style>
+      body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:radial-gradient(circle at top left, rgba(244,114,182,0.18), transparent 24%), linear-gradient(180deg,#020617 0%,#0f172a 100%); color:#e5e7eb; }
+      .card { width:min(760px, calc(100vw - 32px)); padding:28px; border-radius:24px; border:1px solid rgba(148,163,184,0.18); background:rgba(15,23,42,0.82); box-shadow:0 24px 48px rgba(15,23,42,0.35); }
+      .eyebrow,p,dt { color:#94a3b8; } .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.82rem; } dl { display:grid; grid-template-columns:190px 1fr; gap:10px 16px; } dd { margin:0; }
+      .button { display:inline-flex; align-items:center; justify-content:center; padding:12px 16px; border-radius:14px; background:linear-gradient(135deg,#f472b6,#f59e0b); color:white; text-decoration:none; font-weight:700; margin-top:22px; }
+    </style>
+  </head>
+  <body>
+    {{ $flow := index . "sn-eg-content-feedback-summary:feedback_submit" }}
+    <section class="card">
+      <div class="eyebrow">Content Example Kit</div>
+      <h1 style="margin:8px 0 10px;">Feedback stored</h1>
+      <p>The rolling summary has been refreshed from the latest feedback set.</p>
+      <dl>
+        <dt>Entry ID</dt><dd>{{ $flow.entry_id }}</dd>
+        <dt>Dominant Theme</dt><dd>{{ $flow.dominant_theme_label }}</dd>
+        <dt>Total Entries</dt><dd>{{ $flow.summary.total_entries }}</dd>
+        <dt>Average Rating</dt><dd>{{ $flow.summary.average_rating }}</dd>
+        <dt>Headline</dt><dd>{{ $flow.summary.headline }}</dd>
+      </dl>
+      <a class="button" href="/kt/sn/eg-content-feedback-summary/">Submit more feedback</a>
+    </section>
+  </body>
+</html>

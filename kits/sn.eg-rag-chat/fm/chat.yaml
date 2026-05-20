@@ -1,0 +1,14 @@
+name: chat
+description: Submit a message to the retrieval-backed chat demo.
+page: home
+fields:
+  - name: session_id
+    type: text
+    label: Session ID
+    required: true
+    default: rag-chat
+  - name: user_message
+    type: textarea
+    label: Message
+    required: true
+on-submit: chat-response

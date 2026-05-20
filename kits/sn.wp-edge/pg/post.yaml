@@ -1,0 +1,28 @@
+name: post
+path: /post/:slug
+title: Post
+description: Single WordPress post rendered from edge-local content.
+cache: true
+variables:
+  slug: |
+    return ctx.get("params.slug") or ""
+  post: |
+    local slug = ctx.get("params.slug") or ""
+    if slug == "" then return nil end
+    sn.md.wp_repo.bootstrap()
+    return sn.md.wp_repo.get_content_by_slug("post", slug)
+  categories: |
+    local slug = ctx.get("params.slug") or ""
+    if slug == "" then return {} end
+    sn.md.wp_repo.bootstrap()
+    local post = sn.md.wp_repo.get_content_by_slug("post", slug)
+    if not post then return {} end
+    local entries = sn.md.wp_repo.get_content_taxonomies(post.id) or {}
+    local cats = {}
+    for _, e in ipairs(entries) do
+      if e.taxonomy == "category" then
+        local t = sn.md.wp_repo.get_taxonomy(e.taxonomy_id)
+        if t then cats[#cats + 1] = t end
+      end
+    end
+    return cats

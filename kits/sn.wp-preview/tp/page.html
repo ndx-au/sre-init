@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ if .page_content }}{{ .page_content.title }}{{ else }}Page Not Found{{ end }}</title>
+    <link rel="stylesheet" href="/kt/sn/wp-preview/pb/styles.css">
+</head>
+<body>
+    <header class="sn-site-header">
+        <nav>
+            <a href="/kt/sn/wp-preview/pg/listing" class="sn-home-link">Home</a>
+        </nav>
+    </header>
+    <main class="sn-content">
+        {{ if .page_content }}
+        <article class="sn-page">
+            <h1>{{ .page_content.title }}</h1>
+            <div class="sn-page-content entry-content">
+                {{ .page_content.content }}
+            </div>
+        </article>
+        {{ else }}
+        <div class="sn-not-found">
+            <h1>Page Not Found</h1>
+            <p>The requested page could not be found.</p>
+            <a href="/kt/sn/wp-preview/pg/listing">Back to home</a>
+        </div>
+        {{ end }}
+    </main>
+</body>
+</html>

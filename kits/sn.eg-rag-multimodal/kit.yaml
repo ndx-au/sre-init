@@ -1,0 +1,16 @@
+name: sn.eg-rag-multimodal
+description: Example multimodal retrieval app that exercises modality-aware sn.rag search from kit forms.
+namespace: sn
+kit-name: eg-rag-multimodal
+version: "1.0.0"
+author: "Sentinel"
+
+dependencies:
+  kits:
+    sn.core-rag: ">=1.0.0"
+
+events:
+  kf.sn.eg-rag-multimodal.query:
+    description: Route multimodal retrieval form submissions into the query flow.
+    flows:
+      - sn-eg-rag-multimodal:query_submit

@@ -1,0 +1,8 @@
+name: sn.wp-preview
+description: WordPress WYSIWYG preview rendering for the central harness.
+namespace: sn
+kit-name: wp-preview
+version: "1.0.0"
+author: "Sentinel"
+public: false
+protected: true

@@ -1,0 +1,12 @@
+name: preview
+path: /preview
+title: Content preview
+description: WordPress content preview — renders draft or published content from live REST API.
+cache: false
+variables:
+  post_id: |
+    local id = ctx.get("query.p") or ""
+    return id
+  is_preview: |
+    local v = ctx.get("query.preview")
+    return v == "true"

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ if .page_content }}{{ .page_content.title }}{{ else }}Page Not Found{{ end }}</title>
+    <link rel="stylesheet" href="/kt/sn/wp-edge/pb/styles.css">
+</head>
+<body>
+    <main class="sn-content">
+        {{ if .page_content }}
+        <article><h1>{{ .page_content.title }}</h1><div class="entry-content">{{ .page_content.content }}</div></article>
+        {{ else }}
+        <p>Page not found.</p>
+        {{ end }}
+    </main>
+</body>
+</html>

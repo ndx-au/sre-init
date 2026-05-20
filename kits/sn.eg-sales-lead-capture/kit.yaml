@@ -1,0 +1,12 @@
+name: sn.eg-sales-lead-capture
+description: Example lead capture kit inspired by n8n CRM intake workflows.
+namespace: sn
+kit-name: eg-sales-lead-capture
+version: "1.0.0"
+author: "Sentinel"
+
+events:
+  kf.sn.eg-sales-lead-capture.capture:
+    description: Route lead capture form submissions into the intake flow.
+    flows:
+      - sn-eg-sales-lead-capture:capture_submit

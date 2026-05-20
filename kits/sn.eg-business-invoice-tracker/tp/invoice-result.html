@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice Updated</title>
+    <style>
+      body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:radial-gradient(circle at top left, rgba(59,130,246,0.20), transparent 24%), linear-gradient(180deg,#020617 0%,#0f172a 100%); color:#e5e7eb; }
+      .card { width:min(760px, calc(100vw - 32px)); padding:28px; border-radius:24px; border:1px solid rgba(148,163,184,0.18); background:rgba(15,23,42,0.82); box-shadow:0 24px 48px rgba(15,23,42,0.35); }
+      .eyebrow,p,dt { color:#94a3b8; } .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.82rem; } dl { display:grid; grid-template-columns:190px 1fr; gap:10px 16px; } dd { margin:0; }
+      .button { display:inline-flex; align-items:center; justify-content:center; padding:12px 16px; border-radius:14px; background:linear-gradient(135deg,#3b82f6,#10b981); color:white; text-decoration:none; font-weight:700; margin-top:22px; }
+    </style>
+  </head>
+  <body>
+    {{ $flow := index . "sn-eg-business-invoice-tracker:record_invoice" }}
+    <section class="card">
+      <div class="eyebrow">Business Example Kit</div>
+      <h1 style="margin:8px 0 10px;">Invoice {{ if eq $flow.action "updated" }}updated{{ else }}recorded{{ end }}</h1>
+      <p>The invoice ledger and payment posture have been refreshed.</p>
+      <dl>
+        <dt>Invoice</dt><dd>{{ $flow.invoice_number }}</dd>
+        <dt>Client</dt><dd>{{ $flow.client_name }}</dd>
+        <dt>Contact</dt><dd>{{ $flow.contact_email }}</dd>
+        <dt>Amount</dt><dd>{{ $flow.amount }}</dd>
+        <dt>Status</dt><dd>{{ $flow.status }}</dd>
+        <dt>Due Date</dt><dd>{{ $flow.due_date }}</dd>
+        <dt>Summary</dt><dd>{{ $flow.summary }}</dd>
+      </dl>
+      <a class="button" href="/kt/sn/eg-business-invoice-tracker/">Record another invoice</a>
+    </section>
+  </body>
+</html>
