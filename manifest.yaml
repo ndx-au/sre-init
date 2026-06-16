@@ -1,6 +1,29 @@
 version: "1.0.0"
 requires_harness: ">=0.3.0"
 
+# Kits that exist under kits/ on disk but are *not* included in any bundle.
+# These are production-ready templates. They must be installed by manually
+# copying the directory (or using `sentinel sre kit new` + customization).
+#
+# This list is the single source of truth for "intentionally unbundled" kits.
+# It is used for documentation and for future automated congruence checks
+# (see scripts or `sentinel sre validate` extensions).
+#
+# See docs/kits-and-bundles.md for the human-readable table and rationale.
+unbundled_kits:
+  - sn.eg-business-invoice-tracker
+  - sn.eg-content-feedback-summary
+  - sn.eg-ops-health-monitor
+  - sn.eg-rag-multimodal
+  - sn.eg-sales-lead-capture
+
+# Bundles define the official curated sets.
+# Consumed by:
+#   - `sentinel sre init --with-bundle <name>`
+#   - `sentinel sre bundle install <name>`
+#
+# IMPORTANT: The harness reads the `bundles:` structure directly.
+# Do not rename keys or change the `kits:` list format under each bundle.
 bundles:
   core:
     kits:

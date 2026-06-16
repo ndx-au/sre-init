@@ -30,8 +30,8 @@ sn.blog/
     hello-world.md
     guides/getting-started.md
   tp/
-    post.html
-    listing.html
+    post.gohtml
+    listing.gohtml
   pg/
     home.yaml
 ```
@@ -84,7 +84,7 @@ curl -X PUT http://localhost:8080/cm/sn/blog/my-post \
 
 ## Templates (`/ct`)
 
-`GET /ct/{ns}/{name}/{template}/{slug...}` renders via `tp/{template}.html`.
+`GET /ct/{ns}/{name}/{template}/{slug...}` renders via `tp/{template}.gohtml`.
 
 Example template usage:
 

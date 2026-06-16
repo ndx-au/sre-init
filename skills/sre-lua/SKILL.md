@@ -7,7 +7,16 @@ description: >
   (sn.http, sn.json, sn.db, sn.crypto, sn.ws, sn.time, sn.sleep, sn.backup, sn.ai, sn.memory, sn.rag), connectors (sn.cn.*),
   modules (sn.md.*), sentinel.emit(), or sn.test assertions. Also covers flow patterns
   (lifecycle hooks vs trigger-return) and skill twin companions.
+paths:
+  - "**/*.lua"
+  - "**/fl/**/*.lua"
+  - "**/md/**/*.lua"
+  - "**/cn/**/*.lua"
+  - "kits/**/*.lua"
+  - "fl/**/*.lua"
+  - "md/**/*.lua"
 ---
+
 
 # Writing Flows — Sandbox, Built-in API, ctx Globals
 

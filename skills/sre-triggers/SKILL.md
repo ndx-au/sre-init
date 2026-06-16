@@ -6,7 +6,14 @@ description: >
   triggers (exact match and wildcard patterns), form triggers (events.yaml wiring), or
   manual triggers. Also covers trigger ID prefixes, params injection, sentinel.emit(),
   and events.yaml structure.
+paths:
+  - "**/*.lua"
+  - "**/fl/**/*.lua"
+  - "**/events.yaml"
+  - "kits/**/*.lua"
+  - "fl/**/*.lua"
 ---
+
 
 # Cron, Webhooks, Events, Forms
 

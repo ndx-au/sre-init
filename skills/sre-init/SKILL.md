@@ -3,7 +3,16 @@ name: sre-init
 description: >
   Maintainer guide for the ndx-video/sre-init repository — bundles, validation, and
   operator docs. Read LOCAL.md in your checkout first (gitignored, not in public clone).
+paths:
+  - "manifest.yaml"
+  - "kits/**"
+  - "skills/**"
+  - "docs/**"
+  - "LOCAL.md"
+  - "AGENTS.md"
+  - "README.md"
 ---
+
 
 # sre-init repository
 
@@ -28,9 +37,14 @@ sentinel sre validate
 
 Shipped kits need `README.md` with a compatibility matrix, skill twins for Lua artifacts, and `_test.lua` coverage where applicable.
 
-## Bundles
+## Bundles and unbundled kits
 
-See `manifest.yaml`: `core`, `examples`, `wp-central`, `wp-edge`. Document new bundle members in `docs/kits-and-bundles.md`.
+- Bundles (`core`, `examples`, `wp-central`, `wp-edge`) are defined under `bundles:` in `manifest.yaml`.
+- Kits that live in `kits/` but are deliberately left out of bundles are listed under the top-level `unbundled_kits:` key in `manifest.yaml`.
+- When adding a new kit:
+  - Decide whether it belongs in a bundle or should be listed in `unbundled_kits:`.
+  - Update the table + "Kits in repo, not in a bundle" section in `docs/kits-and-bundles.md`.
+  - Keep `manifest.yaml` as the source of truth for both lists (this enables future automated congruence checks between the file and `kits/*/` directories).
 
 ## Init behavior
 

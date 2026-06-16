@@ -5,7 +5,13 @@ description: >
   sentinel.yaml (project behavior config), .sentinel/config.json (per-machine infra config),
   working with environment variables (SENTINEL_*), or understanding the two-file config split,
   config field defaults, production requirements, or the config load order.
+paths:
+  - "**/sentinel.yaml"
+  - "sentinel.yaml"
+  - "**/.sentinel/config.json"
+  - "**/.sentinel/*.json"
 ---
+
 
 # sentinel.yaml + .sentinel/config.json
 

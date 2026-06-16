@@ -42,9 +42,9 @@ sn.wp-edge/
     page.yaml                      # /page/:slug — single page
     listing.yaml                   # / — homepage post listing
   tp/
-    post.html                      # Go template for single post rendering
-    page.html                      # Go template for single page rendering
-    listing.html                   # Go template for homepage listing
+    post.gohtml                      # Go template for single post rendering
+    page.gohtml                      # Go template for single page rendering
+    listing.gohtml                   # Go template for homepage listing
   pb/
     styles.css                     # Base stylesheet
 ```
@@ -121,9 +121,9 @@ All page variables call `sn.md.wp_repo.bootstrap()` and query the local SQLite r
 
 | Template | Used by | Description |
 |----------|---------|-------------|
-| `tp/post.html` | post page | Renders title, content, author, date, featured image, categories |
-| `tp/page.html` | page page | Renders title and content for static pages |
-| `tp/listing.html` | listing page | Lists recent posts with title, excerpt, and categories |
+| `tp/` | post page | Renders title, content, author, date, featured image, categories |
+| `tp/` | page page | Renders title and content for static pages |
+| `tp/` | listing page | Lists recent posts with title, excerpt, and categories |
 
 Templates are Go HTML templates. The canonical source for templates lives in `sn.wp-preview` on the central harness. Edge nodes receive promoted templates via the dispatch folder (`_data/wp-edge-kit/`) using rsync/SSH or manual copy.
 

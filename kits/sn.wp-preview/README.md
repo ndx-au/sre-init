@@ -43,10 +43,10 @@ sn.wp-preview/
     page.yaml                      # /page/:slug — single page
     listing.yaml                   # / — homepage post listing
   tp/
-    preview.html                   # Go template for preview rendering (with draft notice)
-    post.html                      # Go template for single post
-    page.html                      # Go template for single page
-    listing.html                   # Go template for homepage listing
+    preview.gohtml                   # Go template for preview rendering (with draft notice)
+    post.gohtml                      # Go template for single post
+    page.gohtml                      # Go template for single page
+    listing.gohtml                   # Go template for homepage listing
   pb/
     styles.css                     # Base stylesheet
 ```
@@ -117,10 +117,10 @@ The preview page is accessed at `/kt/sn/wp-preview/pg/preview?p={post_id}&previe
 
 | Template | Used by | Description |
 |----------|---------|-------------|
-| `tp/preview.html` | preview page | Renders draft content with a preview notice banner |
-| `tp/post.html` | post page | Renders published post with title, content, author, date |
-| `tp/page.html` | page page | Renders published page content |
-| `tp/listing.html` | listing page | Lists recent posts with excerpts |
+| `tp/` | preview page | Renders draft content with a preview notice banner |
+| `tp/` | post page | Renders published post with title, content, author, date |
+| `tp/` | page page | Renders published page content |
+| `tp/` | listing page | Lists recent posts with excerpts |
 
 ### Template Development Workflow
 

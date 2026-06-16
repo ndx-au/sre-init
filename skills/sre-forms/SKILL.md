@@ -6,7 +6,16 @@ description: >
   writing Go text/template responses (tp/ directories), configuring the template pipeline
   (go-tpl-lua-before/after, variables), wiring forms to flows via events.yaml, accessing
   form data in Lua (ctx.fm, ctx.data), or working with form cache and page embedding.
+paths:
+  - "**/fm/**/*.yaml"
+  - "**/tp/**/*.gohtml"
+  - "**/events.yaml"
+  - "kits/**/fm/**"
+  - "kits/**/tp/**"
+  - "kits/**/events.yaml"
+  - "**/*.yaml"
 ---
+
 
 # Form YAML, Field Types, Templates, Events
 
@@ -15,7 +24,7 @@ description: >
 | File | Purpose |
 |------|---------|
 | `{ns}.{name}/fm/{name}.yaml` | Form definition |
-| `{ns}.{name}/tp/{template}.html` | Go text/template for response |
+| `{ns}.{name}/tp/{template}.gohtml` | Go text/template for response |
 | `{ns}.{name}/events.yaml` | Wire form submissions to flows |
 
 Stub is inferred from the kit and filename: `kf.{ns}.{name}.{filename-without-ext}`
@@ -131,7 +140,7 @@ Server-side validation runs on submit. `ValidationJSON` is available in template
 
 ## Template Reference
 
-Templates use Go `text/template` syntax. Location: `{ns}.{name}/tp/{name}.html`
+Templates use Go `text/template` syntax. Location: `{ns}.{name}/tp/{name}.gohtml`
 
 ```html
 <!-- Available context variables -->

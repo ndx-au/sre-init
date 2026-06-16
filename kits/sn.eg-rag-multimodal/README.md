@@ -17,8 +17,8 @@ Routes:
 ## Included Components
 
 - `fl/query_submit.lua`: form-driven multimodal retrieval flow.
-- `tp/home.html`: operator-facing lookup page with modality presets.
-- `tp/query-result.html`: result page with retrieval summary, modality badges, and citations.
+- `tp/home.gohtml`: operator-facing lookup page with modality presets.
+- `tp/`: result page with retrieval summary, modality badges, and citations.
 
 ## Compatibility Matrix
 

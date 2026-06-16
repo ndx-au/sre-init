@@ -7,7 +7,13 @@ description: >
   generating kit scaffolds and skill twins, and creating example kits such as sn.eg-* from
   n8n automations. Covers trigger mapping, connector/module extraction, data/state migration,
   events.yaml wiring, webhook/manual/cron/event translation, testing, and conversion pitfalls.
+paths:
+  - "**/*n8n*.json"
+  - "**/n8n*"
+  - "kits/sn.eg-*/**"
+  - "**/*.json"
 ---
+
 
 # n8n to Sentinel Kit Conversion
 

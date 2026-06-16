@@ -18,8 +18,8 @@ Routes:
 ## Included Components
 
 - `fl/chat_submit.lua`: form-driven retrieval-backed chat flow.
-- `tp/home.html`: operator-facing chat page for fast UAT.
-- `tp/chat-response.html`: response page with transcript, citations, and AI telemetry.
+- `tp/home.gohtml`: operator-facing chat page for fast UAT.
+- `tp/`: response page with transcript, citations, and AI telemetry.
 
 ## Skill Twins
 

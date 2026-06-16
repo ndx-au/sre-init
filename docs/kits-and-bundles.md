@@ -52,6 +52,10 @@ Read each kit's `README.md` for compatibility matrix and required secrets.
 
 ## Kits in repo, not in a bundle
 
+These kits exist under `kits/` and are production-ready, but they are deliberately omitted from the bundles defined in [`manifest.yaml`](../manifest.yaml) (see the `unbundled_kits:` list there).
+
+This list in `manifest.yaml` is the source of truth for intentionally unbundled kits (helps with documentation and automated congruence checks).
+
 Install by copying the directory into your SRE root:
 
 | Kit | Focus |
