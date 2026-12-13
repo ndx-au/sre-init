@@ -12,11 +12,15 @@
           "required": true,
           "number": 1,
           "url": "https://github.com/ndx-au/sre-init/issues/1",
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-13T15:11:16Z",
-          "comments": [],
-          "evidence": [],
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-13T15:14:31Z",
+          "comments": [
+            "https://github.com/ndx-au/sre-init/issues/1#issuecomment-7674801089"
+          ],
+          "evidence": [
+            "https://github.com/ndx-au/sre-init/issues/1#issuecomment-7674801089"
+          ],
           "flags": []
         },
         {
@@ -24,11 +28,15 @@
           "required": true,
           "number": 2,
           "url": "https://github.com/ndx-au/sre-init/issues/2",
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-13T15:11:18Z",
-          "comments": [],
-          "evidence": [],
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-13T15:14:35Z",
+          "comments": [
+            "https://github.com/ndx-au/sre-init/issues/2#issuecomment-7674801978"
+          ],
+          "evidence": [
+            "https://github.com/ndx-au/sre-init/issues/2#issuecomment-7674801978"
+          ],
           "flags": []
         },
         {
@@ -38,9 +46,13 @@
           "url": "https://github.com/ndx-au/sre-init/issues/3",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:11:20Z",
-          "comments": [],
-          "evidence": [],
+          "updated_at": "2026-12-13T15:14:38Z",
+          "comments": [
+            "https://github.com/ndx-au/sre-init/issues/3#issuecomment-7674802991"
+          ],
+          "evidence": [
+            "https://github.com/ndx-au/sre-init/issues/3#issuecomment-7674802991"
+          ],
           "flags": []
         }
       ]
@@ -71,5 +83,5 @@
       "slices": []
     }
   },
-  "reconciled_at": "2026-12-13T15:11:33+00:00"
+  "reconciled_at": "2026-12-13T15:14:40+00:00"
 }
