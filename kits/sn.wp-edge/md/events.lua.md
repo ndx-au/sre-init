@@ -1,3 +1,5 @@
 # Ordered WordPress events
 
 Both Edge delivery paths call `sn.md.wp_events.apply(client, event)` after repository bootstrap. A gap, invalid event, unsupported type or failed entity fetch raises an error. The feed must deliver contiguous positive sequences with stable unique event IDs. The transaction commits content and its receipt together. If interrupted before the monotonic cursor write, a matching receipt suppresses repeated effects. A duplicate returns `changed=false`. Post deletion leaves a tombstone. Term deletion removes the term and links. Media deletion removes the local row only.
+
+Only an HTTP 404 can trigger a read-only search of later contiguous events. When the feed confirms a permanent deletion of the same entity type and ID in the same event family, the obsolete update receives a receipt with action `superseded` and no replica mutation. The actual deletion and intervening events remain in sequence order. A page failure, gap, mismatched deletion or ordinary transient fetch error leaves the cursor unchanged. The first response's max_seq bounds multi-page lookahead.

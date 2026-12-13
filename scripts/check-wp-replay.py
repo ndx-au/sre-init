@@ -74,6 +74,10 @@ class Feed(BaseHTTPRequestHandler):
         if url.path == "/wp-json/sn-wp/v1/events":
             cursor = int(parse_qs(url.query)["since_seq"][0])
             data = {"events": self.server.events, "has_more": False}
+            if self.server.fault in ("missing", "unavailable"):
+                pending = [e for e in self.server.events if e["seq"] > cursor]
+                data = {"events": pending[:1], "has_more": len(pending) > 1,
+                        "max_seq": self.server.events[-1]["seq"]}
             if self.server.fault == "page":
                 if cursor == 0:
                     data = {"events": EVENTS[:1], "has_more": True}
@@ -83,6 +87,8 @@ class Feed(BaseHTTPRequestHandler):
             identity = int(url.path[-1])
             if self.server.fault == "entity" and identity == 2:
                 status = 503
+            if identity == 1 and self.server.fault in ("missing", "unavailable"):
+                status = 404 if self.server.fault == "missing" else 503
             data = {"id": identity, "title": {"rendered": f"fixture-{identity}"}, "status": "publish"}
         else:
             data, status = {}, 404
@@ -108,7 +114,7 @@ def harness(binary, project, env):
             check(process.poll() is None, "harness exited")
             data = json.dumps(payload).encode() if payload is not None else None
             req = Request(base + path, data=data, headers={"Content-Type": "application/json"})
-            with HTTP.open(req, timeout=5) as response:
+            with HTTP.open(req, timeout=20) as response:
                 return json.load(response)
 
         def run(name, fail=False, **params):
@@ -147,6 +153,24 @@ def substitute(path, old, new):
     path.write_text(text.replace(old, new))
 
 
+def deleted_update(feed, run):
+    feed.events, feed.fault = EVENTS[:2], None
+    check(run("reconcile")["last_seq"] == 2, "initial content missing")
+    update = event(3, "post_updated", "post", 1)
+    deletion = event(4, "post_deleted", "post", 1)
+    for error, later in (("missing", []), ("missing", [dict(deletion, entity_type="page")]),
+                         ("missing", [dict(deletion, entity_id=2)]),
+                         ("missing", [dict(deletion, seq=5)]),
+                         ("missing", [dict(deletion, event_type="post_trashed")]),
+                         ("unavailable", [deletion])):
+        feed.events, feed.fault = [update] + later, error
+        check("entity fetch failed" in str(run("reconcile", fail=True)), "unexpected failure")
+        health = run("sync_health")["sync"]
+        check(health["last_ack_seq"] == 2 and health["failed_seq"] == 3, "unconfirmed update acknowledged")
+    print("Unconfirmed 404, wrong type, wrong ID, gap, trash and 503 with deletion stopped at 3, cursor 2")
+    return health
+
+
 def trial(binary, feed, fault, control=None):
     with TemporaryDirectory(prefix="edge-replay-") as tmp:
         project = Path(tmp)
@@ -170,23 +194,37 @@ def trial(binary, feed, fault, control=None):
             substitute(replay, 'error("page fetch failed")', "return")
         elif control == "duplicate":
             substitute(module, "return receipt ~= nil", "return false")
+        elif control == "blind-404":
+            substitute(module, "and deleted_later(client, event, id) then", "then")
+        elif control == "stalled-404":
+            substitute(module, "and deleted_later(client, event, id) then", "and false then")
         feed.events, feed.fault = EVENTS, fault
         with harness(binary, tmp, env) as (api, run):
             for name in ("wp_central_origin", "wp_central_username", "wp_central_app_password"):
                 value = f"http://127.0.0.1:{feed.server_port}" if name == "wp_central_origin" else secrets.token_hex(8)
                 check(api("/sc", {"name": name, "value": value}).get("ok"), "vault setup failed")
             run("observe", **({"interrupt": True} if fault == "interrupt" else {}))
-            error = run("reconcile", fail=True)
-            cause = {"entity": "entity fetch failed", "page": "page fetch failed",
-                     "interrupt": "interrupted acknowledgement"}[fault]
-            check(cause in str(error), f"unexpected failure for {fault}: {error}")
-            health = run("sync_health")["sync"]
-            check(health["last_ack_seq"] == 1 and health["failed_seq"] == 2 and health["retries"] == 1
-                  and health["last_reconcile"] != "never" and health["last_reconcile_success"] == "never",
-                  f"wrong failed state: {health}")
-            observed = run("observe")
-            check(observed["receipt"] == (fault == "interrupt"), "wrong receipt before restart")
-            print(f"{fault}: failure at 2, cursor 1, retries 1")
+            if fault == "deleted":
+                health = deleted_update(feed, run)
+            else:
+                health = check_failed(run, fault)
+        if fault == "deleted":
+            feed.fault = "missing"
+            feed.events = [event(3, "post_updated", "post", 1), event(4, "post_deleted", "post", 1)]
+            with harness(binary, tmp, env) as (_, run):
+                check(run("sync_health")["sync"] == health, "restart lost failed state")
+                check(run("reconcile")["last_seq"] == 4, "did not reach matching tombstone")
+                first = run("observe")
+                check(first["post"]["status"] == "deleted", "post not deleted")
+                feed.events = [event(5, "post_updated", "post", 1),
+                               event(6, "post_updated", "page", 3),
+                               event(7, "post_deleted", "post", 1)]
+                check(run("reconcile")["last_seq"] == 7, "did not reach second deletion")
+                final = run("observe")
+                check(final["page"]["title"] == "fixture-3", "unrelated page update lost")
+                check([r["id"] for r in final["writes"]] == [1, 2, 1, 3, 1], "unexpected writes")
+                print("Restart reached deleted post at 4 and replayed unrelated page before deletion at 7")
+            return
         feed.fault = None
         with harness(binary, tmp, env) as (_, run):
             check(run("sync_health")["sync"] == health, "restart lost progress")
@@ -210,6 +248,21 @@ def trial(binary, feed, fault, control=None):
             print(f"{fault}: recovered to 3, one write each, deletes applied, unknown event blocked at 6")
 
 
+def check_failed(run, fault):
+    error = run("reconcile", fail=True)
+    cause = {"entity": "entity fetch failed", "page": "page fetch failed",
+             "interrupt": "interrupted acknowledgement"}[fault]
+    check(cause in str(error), f"unexpected failure for {fault}: {error}")
+    health = run("sync_health")["sync"]
+    check(health["last_ack_seq"] == 1 and health["failed_seq"] == 2 and health["retries"] == 1
+          and health["last_reconcile"] != "never" and health["last_reconcile_success"] == "never",
+          f"wrong failed state: {health}")
+    observed = run("observe")
+    check(observed["receipt"] == (fault == "interrupt"), "wrong receipt before restart")
+    print(f"{fault}: failure at 2, cursor 1, retries 1")
+    return health
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sentinel", default="sentinel")
@@ -220,12 +273,14 @@ def main():
         parser.error("Sentinel binary not found")
     with HTTPServer(("127.0.0.1", 0), Feed) as feed:
         Thread(target=feed.serve_forever, daemon=True).start()
-        for fault in ("entity", "page", "interrupt"):
+        for fault in ("deleted", "entity", "page", "interrupt"):
             trial(binary, feed, fault)
         if args.controls:
             for fault, mutation, reason in (("entity", "skip", "wrong failed state"),
                                              ("page", "success", "expected failure, got SUCCESS"),
-                                             ("interrupt", "duplicate", "incorrect effective writes")):
+                                             ("interrupt", "duplicate", "incorrect effective writes"),
+                                             ("deleted", "blind-404", "expected failure, got SUCCESS"),
+                                             ("deleted", "stalled-404", "expected success, got FAILED")):
                 try:
                     trial(binary, feed, fault, mutation)
                 except AssertionError as error:
