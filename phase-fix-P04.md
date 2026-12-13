@@ -1,9 +1,9 @@
 # Phase Fix Ledger — P04
 
 - **Phase** P04 — Qualify the full WordPress workflow
-- **Pass** 2
-- **Reviewed UTC** 2026-12-13T15:59:42Z
-- **Reviewed revision** `729bf464037edc6ab5dd92f24032df35f5208ebb` (`auto/review04b`)
+- **Pass** 3
+- **Reviewed UTC** 2026-12-13T16:05:06Z
+- **Reviewed revision** `62385bf9531d04c6d0befb5401a51a22687cf37c` (`auto/review04c`)
 - **Verdict** NEEDS_FIXES
 - **Summary** 1 open · 3 verified fixed · 0 regressed
 
@@ -11,14 +11,14 @@
 
 | Slice | Issue | GitHub state | Tested rev | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| P04-S01 | #18 | CLOSED | 729bf46 | PASS | [Navigation and controls](https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675483600) |
-| P04-S02 | #19 | CLOSED | 729bf46 | PASS | [Two consecutive live trials](https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675498998) |
-| P04-S03 | #20 | OPEN | 729bf46 | FAIL | [Review](https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337) awaits P03 acceptance. |
+| P04-S01 | #18 | CLOSED | 62385bf | PASS | [Navigation and controls](https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675563832) |
+| P04-S02 | #19 | CLOSED | 62385bf | PASS | [Two consecutive live trials](https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675577964) |
+| P04-S03 | #20 | OPEN | 62385bf | FAIL | [Review](https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675578311) awaits P03 acceptance. |
 
 ## Open findings
 
 - [ ] **F02** (Blocker) — P04-S03 (#20) · P03 exit
-  - **First seen** Pass 1 (8833bac) · **Last checked** Pass 2 (729bf46)
+  - **First seen** Pass 1 (8833bac) · **Last checked** Pass 3 (62385bf)
   - **Defect** P03 acceptance remains open.
   - **Reproduce** Check [#17](https://github.com/ndx-au/sre-init/issues/17) and [P03 F02](phase-fix-P03.md).
   - **Expected vs observed** P04 requires an accepted P03. P03 fixed the concurrent delivery failure but the prerequisite P02 matrix still lacks Sentinel v0.3.0.
@@ -26,9 +26,21 @@
 
 ## Verified fixed (awaiting full phase clearance)
 
-- [x] **F01** — P04-S01 (#18), pass 2 at 729bf46. Both kits and promoted templates retained correct navigation on bare roots, trailing slashes and named page URLs.
-- [x] **F03** — P04-S01 (#18), pass 2 at 729bf46. Every worker in the two live windows matched a successful terminal result at the final cursor. Missing and failed siblings failed the checker.
-- [x] **F04** — P04-S02 (#19), pass 2 at 729bf46. Real publication, visible promotion, interrupted delivery, recovery, restored delivery and duplicate suppression succeeded twice.
+- [x] **F01** — P04-S01 (#18), pass 3 at 62385bf. Both kits and promoted templates retained correct navigation on bare roots, trailing slashes and named page URLs.
+- [x] **F03** — P04-S01 (#18), pass 3 at 62385bf. Every worker in the two live windows matched a successful terminal result at the final cursor. Missing and failed siblings failed the checker.
+- [x] **F04** — P04-S02 (#19), pass 3 at 62385bf. Real publication, visible promotion, interrupted delivery, recovery, restored delivery and duplicate suppression succeeded twice.
+
+## Exit gate & known-bad control log (Pass 3)
+
+| Gate | Passing check | Known-bad control | Expected vs observed failure | Result |
+| --- | --- | --- | --- | --- |
+| Kit validation | Clean archive on v0.5.0 and g180f7ba, 208 tests each, parity and catalog clean. | Zero-ID and failed inserts | PHP test suppressed both deliveries. | PASS |
+| Vault | Both active services passed. | Fresh harness without passphrase | Initialization refusal, no write marker. | PASS |
+| Navigation | 21 links before and 26 after promotion passed. | Remove kit prefixes | Four wrong JSON responses detected. | PASS |
+| Evidence | Accepted both live cycles and all 45 scheduled results. | Failed and missing sibling, 13 fixture mutations | All rejected as intended. | PASS |
+| Recovery | Accelerated 16:03 and 16:04 UTC on v0.5.0. Cursor 62 to 66 to 70. All 22 and 23 workers succeeded with two processed events per recovery. | Withhold recovery at 68 against 70 | Incomplete trial and missing acknowledgement each blocked acceptance. | PASS |
+| Delivery and visibility | Six restored callbacks skipped. Each post deletion matched the origin. | Temporarily retain the deleted title | Stale state rejected. Original template restored. | PASS |
+| Predecessor | Require #17 closed. | Check live open issue against gate | P03 blocks acceptance after two fix passes. | FAIL |
 
 ## Exit gate & known-bad control log (Pass 2)
 
