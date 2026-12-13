@@ -182,12 +182,14 @@
           "url": "https://github.com/ndx-au/sre-init/issues/10",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:20:50Z",
+          "updated_at": "2026-12-13T15:32:07Z",
           "comments": [
-            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087"
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087",
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675074754"
           ],
           "evidence": [
-            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087"
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087",
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675074754"
           ],
           "flags": []
         },
@@ -198,12 +200,14 @@
           "url": "https://github.com/ndx-au/sre-init/issues/11",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:20:52Z",
+          "updated_at": "2026-12-13T15:32:08Z",
           "comments": [
-            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470"
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470",
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675075104"
           ],
           "evidence": [
-            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470"
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470",
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675075104"
           ],
           "flags": []
         }
@@ -256,12 +260,14 @@
           "url": "https://github.com/ndx-au/sre-init/issues/17",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:27:52Z",
+          "updated_at": "2026-12-13T15:32:10Z",
           "comments": [
-            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675008773"
+            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675008773",
+            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675075471"
           ],
           "evidence": [
-            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675008773"
+            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675008773",
+            "https://github.com/ndx-au/sre-init/issues/17#issuecomment-7675075471"
           ],
           "flags": []
         }
@@ -374,5 +380,5 @@
       ]
     }
   },
-  "reconciled_at": "2026-12-13T15:31:27+00:00"
+  "reconciled_at": "2026-12-13T15:33:00+00:00"
 }
