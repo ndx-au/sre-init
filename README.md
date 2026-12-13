@@ -124,6 +124,8 @@ When Sentinel behavior changes, update the matching page under [`docs/`](docs/RE
 
 ## Contributing
 
+See [compatibility checks](SUPPORT.md) for the licensed support matrix and public CI commands.
+
 - With Python 3, PyYAML and Sentinel installed, run `python3 scripts/check-install.py --controls` to test fresh projects and failure cases. Use `--sentinel /path/to/binary` to select a harness.
 - Run `sentinel sre validate -p .` in each initialized project before opening a PR.
 - Keep operator documentation in `docs/`; do not commit local maintainer notes (`LOCAL.md` is gitignored).
