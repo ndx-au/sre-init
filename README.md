@@ -122,3 +122,10 @@ When Sentinel behavior changes, update the matching page under [`docs/`](docs/RE
 - Ship only production-ready kits under `kits/`.
 - Run `sentinel sre validate` before opening a PR.
 - Keep operator documentation in `docs/`; do not commit local maintainer notes (`LOCAL.md` is gitignored).
+
+Source contributors should read [AGENTS.md](AGENTS.md), the [roadmap](ROADMAP.md) and the [progress log specification](.progress/README.md).
+---
+
+## Attribution
+
+The bundled dotProgress specification and optional agent integration come from upstream revision `64c6d08`. Its MIT notice covers those materials. [Progress specification](.progress/README.md) · [Upstream](https://github.com/ndx-au/dotProgress) · [License](.progress/LICENSE)

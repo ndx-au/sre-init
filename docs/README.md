@@ -65,3 +65,5 @@ After `sentinel sre init`, your SRE root contains:
 | `{ns}.{name}/` | Kit directories |
 
 The full manual lives in **this repository's `docs/` folder** and is not copied into every init by default. Bookmark [github.com/ndx-video/sre-init/tree/main/docs](https://github.com/ndx-video/sre-init/tree/main/docs) for the latest operator documentation.
+
+See the [kit compatibility audit](overhaul-audit.md) for results on a specific harness build and known WordPress limitations.

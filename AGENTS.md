@@ -1,112 +1,71 @@
-# Sentinel SRE — agent orientation
+# Agent workflow
 
-**Primary doc for AI agents.** Humans use `README.md` for a short checklist.
+If this file was copied into an initialized SRE without AGENT-REFERENCE.md, skip the source workflow below. Read .claude/skills/sre-core/SKILL.md when installed. Use the harness HTTP API for state, the vault for credentials and `sentinel sre validate -p .` at the project root. See the [operator manual](https://github.com/ndx-au/sre-init/tree/main/docs).
 
-This directory is a **Sentinel Runtime Environment (SRE)** — kits (Lua/YAML) executed by the **harness** (`bin/sentinel` or `sentinel` on PATH). Modify **SRE files** here; change the **harness binary** only when doing harness development.
+## Sentinel SRE — agent orientation
 
-**Harness reference:** vendor docs or `~/sentinel/docs/` — read-only unless asked to patch Sentinel.
+Read the [workspace AGENTS.md](../AGENTS.md) first if it exists.
 
----
+Starter kits and skills for Sentinel Runtime Environments. The harness is a separate project. Read the [README](README.md) and the [SRE core skill](skills/sre-core/SKILL.md).
 
-## Agentic harness control
+- Validate an applicable SRE with `sentinel sre validate -p .`. Test touched kits with the harness and keep source and bundle twins consistent.
+- Use the harness HTTP API for runtime state and the vault for credentials.
 
-Operators and agents configure the running harness via the **HTTP API** (Bearer token). Cloud credentials go in the **vault** (`POST /st`, `POST /sc`), not in git.
+See the [project guide](AGENT-REFERENCE.md) for task-specific procedures and constraints.
 
-Core loop and preflight (read LOCAL.md, vault check via `/api/config`, load skills by path match, validate after changes, twin discipline, common pitfalls) lives in the **`sre-core`** skill — see `skills/sre-core/SKILL.md`. It is pulled automatically by `paths` globs when you touch `.lua`, `.yaml`, `.md`, `sentinel.yaml`, or root markers in an SRE tree (or this source).
+The development workflow below applies to this source repository only. Use the README for product intent until a separate PRD exists.
 
-Typical operator skills (activated on relevant context or explicit request):
-- `sn-storage` — storage points via `/st`
-- `sn-backups` — plans via `/bk/*`
+## Start or resume
 
-**API-only:** prefer `curl` (or `sentinel` CLI) that talks to the harness HTTP surface. Never bypass the API to touch harness state files directly.
+Read the local product requirements document (PRD) when present, [roadmap](ROADMAP.md), relevant decisions and recent [.progress](.progress/README.md) entries. Check the working tree, branch and destination repository. For an active phase, fetch the mapped issues and comments before choosing work. Use the PRD for product intent, the roadmap for scope and gates, GitHub issues for execution state and dotProgress for history.
 
-The detailed agent workflow and "common mistakes" checklists have been extracted from this file into the `sre-core` skill (and cross-referenced `.claude/rules/` glob files) so they load only on matching paths rather than on every global session start.
+## Plan the product and enter a phase
 
----
+1. Translate the PRD into milestones with user outcomes and qualification criteria. Give phases stable IDs starting at P00. Record each phase's dependencies, scope, entry conditions and measurable integrated exit gates. Track setup as General work until real milestones exist.
+2. At phase entry, verify prerequisites and search open and closed issues for existing work or regressions. Compose all known slices for this phase. Size each around one independently verifiable outcome. Keep later phases at roadmap level.
+3. Create one issue per slice before implementation. Use the [workslice template](.github/ISSUE_TEMPLATE/workslice.md). Map each Pnn-Snn ID, issue link and dependency in the roadmap. Assign every phase deliverable and integrated gate to a slice. Make external qualification explicit at the milestone where it is needed.
+4. Reconcile state and select the earliest unblocked slice. After each verified result, refine remaining issues. Preserve IDs and history. Document scope changes, rationale and replacement mappings in the roadmap and affected issues.
 
-## Layout
+## Implement and verify
 
-```text
-{sre-root}/
-  AGENTS.md           # this file (agents) — global SRE facts + pointers
-  CLAUDE.md           # short pointer (Claude Code discovery)
-  LOCAL.md            # optional machine binding (gitignored in target projects)
-  README.md           # human onboarding
-  sentinel.yaml       # project manifest (git)
-  {namespace}.{kit}/  # kits — auto-discovered; each may contain its own AGENTS.md
-  skills/             # (in sre-init source) or .claude/skills/ (after bundle)
-  .env                # gitignored — SENTINEL_API_KEY, HARNESS_URL only
-  .sentinel/          # gitignored — harness runtime, vault, state.db
-```
+Read the issue body, full comments, dependencies and acceptance criteria. Keep one writer per slice. Use separate branches and worktrees for explicitly concurrent work. Preserve unrelated edits. Record consequential architecture decisions and their rationale under `docs/decisions/` as they arise.
 
-Subdirectories ship (or receive on init) their own `AGENTS.md`:
-- `kits/AGENTS.md` — loaded when your working directory is inside a kit (nested traversal).
-- `docs/AGENTS.md` — operator manual maintenance rules (source repo).
-- `skills/AGENTS.md` — rules for authoring the loadable skills themselves.
+Exercise the normal user or system entry point at the final implementation revision. Run the project's relevant build, test and lint checks, then test each acceptance criterion, including applicable failure, recovery and regression paths. Reproduce review findings and record how they were resolved.
 
-Centralized glob-scoped rules (no prose "only applies to X") live under `.claude/rules/` and `.cursor/rules/` (e.g. `skill-twins.md`, `sentinel-yaml.md`, `flow-constraints.md`, `kit-yaml.md`). These activate strictly on the declared `paths` globs.
+On the issue, record the tested revision, environment, inputs, exact commands or steps, expected and observed results for each criterion, and artifact links. Keep the issue open while any criterion is unverified or an in-scope defect remains. Use ordinary issue references until verification passes, then close as completed. Reopen a regressed slice, attach the reproduction and reconcile the affected phase.
 
----
+## Verify phase gates
 
-## Runtime
+- For each check used to decide whether a phase can pass, identify a plausible defect the check could miss. Run a known-bad control through the same check and record the expected and observed failure alongside the passing case. For example, start a recovery test from a verified failed state and confirm that skipping recovery makes the check fail.
+- For quantitative claims, record the workload, environment, measurement method and stages covered. Reserve end-to-end claims for measurements through the full entry point.
+- At phase exit, have a reviewer independent of the implementation rerun the decisive checks at the recorded revision and challenge the fixtures and thresholds. Record which results support the phase decision and link outstanding qualifications to their owning slices.
 
-| Piece | Typical |
-|-------|---------|
-| Harness API | `127.0.0.1:8080` (see LOCAL.md / reverse proxy) |
-| Dashboard | often `127.0.0.1:9090` — **project may override** (check LOCAL.md) |
-| Auth | `Authorization: Bearer` + token from `.env` or `api.tokens[0]` in config |
+## Reconcile the roadmap state
 
-**HTTP:** status **200** always; check JSON `ok`, `err`, `msg` (and `hint` when present).
+Create tracked `ROADMAP.state.json` once the first real issue mappings exist. Refresh at phase entry or resume, after issue transitions and before reporting phase completion.
 
-**Backups:** harness-owned (`/bk/*`). Flows observe via `sn.backup.*` or events. (See `.claude/rules/flow-constraints.md` for the glob-scoped rule.)
+- Fetch every mapped issue's state, state reason, update time and relevant comments from the destination repository. Record schema version, repository, UTC reconciliation time, roadmap content hash, phases, required slices, issue numbers/URLs, observed state and verification or blocking evidence links.
+- Flag missing mappings, closures lacking evidence and closures as not planned. An unmapped phase is unplanned. A phase is complete only when every required slice is closed as completed with evidence, in-scope defects are resolved and integrated phase acceptance passes.
+- On an incomplete fetch, retain the last successful snapshot, report that it is stale and retry. Use live issues to resolve discrepancies. Publish a refreshed snapshot only after a complete fetch.
 
-```bash
-cd {sre-root}
-export SENTINEL_API_KEY=$(grep '^SENTINEL_API_KEY=' .env | cut -d= -f2-)
-export HARNESS_URL=$(grep '^HARNESS_URL=' .env | cut -d= -f2-)
-# default HARNESS_URL=http://127.0.0.1:8080
-curl -s -H "Authorization: Bearer $SENTINEL_API_KEY" "$HARNESS_URL/hl"
-curl -s -H "Authorization: Bearer $SENTINEL_API_KEY" "$HARNESS_URL/api/config"
-```
+## Handover and publication
 
-**Important:** do not set harness environment variable `SENTINEL_API` — it breaks config loading. Use `HARNESS_URL` in operator `.env` for client scripts only.
+For partial work or an editor switch, leave an issue comment with branch/worktree, base and tested revisions, uncommitted paths, evidence so far, outstanding criteria and the exact next action. Include reproduction, impact and logs for defects. Distinguish hypotheses from findings and link follow-up evidence for resolved concerns. The incoming writer rereads the issue and checks the worktree before resuming.
 
----
+At slice completion, inspect staged changes and publish scoped implementation, checks, documentation, derived state and progress under the repository's branch and PR policy. Keep the tested revision in the issue when a later commit records closure. Rerun affected checks after code changes. Confirm the remote revision. On publication failure retain local commits and report the error and recovery action.
 
-## Vault and secrets
+For agent commits and tags, use the default shell's NDX Agent identity (`agents@ndx.video`) and its configured SSH signing key. Preserve signing and identity settings. Verify the author, committer and signature before pushing. Respect branch protection and shared history.
 
-| Store | Holds |
-|-------|--------|
-| `.sentinel/vault.db` | Storage and connector credentials (via API) |
-| `.sentinel/harness.env` | `SENTINEL_VAULT_PASSPHRASE` for systemd (example pattern) |
-| `.env` | API token + client URL only |
-| `sentinel.yaml` | Project identity (git) |
+End a handover or completion summary with the next eligible slice and rationale, the action needed to unblock it, or the next phase-entry step. Create a harness phase goal only on explicit request. Its completion requires all mapped slices and integrated gates.
 
-Production harness needs **`SENTINEL_VAULT_PASSPHRASE`** (env or config) at start or vault stays off.
+## Record one session in dotProgress
 
----
+Append exactly one entry for each meaningful session, including partial work, decisions and reversals. The [dotProgress specification](.progress/README.md) governs naming, frontmatter and entry content. Use its full entry template and link the relevant issues and revisions.
 
-## Key API routes (agents)
+- Milestone work uses `.progress/milestone/M###.###.descriptor.md` with a three-digit sequence per milestone, starting at 001.
+- General work uses `.progress/general/G######.descriptor.md`. Repairs use `.progress/fixes/F######.descriptor.md`. Each prefix has its own six-digit sequence starting at 000001.
+- Scan the relevant counter and take the next number. Keep entries tracked and immutable. Record corrections in a new entry.
 
-| Area | Routes |
-|------|--------|
-| Health / config | `GET /hl`, `GET /api/config` |
-| Storage | `GET/POST/PUT/DELETE /st`, `POST /st/{id}/test` |
-| Backups | `GET/POST/PUT/DELETE /bk/plans`, `POST /bk/plans/{id}/run`, `GET /bk/runs` |
-| Flows | `GET /fl`, `POST /fl/{id}/run` |
-| Kits reload | `POST /hl/reload` |
+## CI runner selection
 
-Full reference: harness `docs/01-API-REFERENCE.md`, `docs/11-STORAGE.md`, `system-specs/api.yaml` (see `spec_ref` on `GET /hl`).
-
----
-
-## Extracted Procedures (Skills + Glob Rules)
-
-The multi-step **Agent workflow** and **Common mistakes** checklists, plus detailed twin discipline and flow constraints, have been moved out of this global file:
-
-- `skills/sre-core/SKILL.md` — the full loop, preflight, and pitfalls (paths globs cover `**/*.lua`, `**/*.yaml`, `**/*.md`, root markers, etc.).
-- `.claude/rules/skill-twins.md` + `.cursor/rules/skill-twins.md` — the twin read-before-edit rule (activates on `**/*.lua` and kit Lua locations).
-- `.claude/rules/flow-constraints.md` — what never belongs in flows (same globs).
-- `kits/AGENTS.md` — kit-specific conventions (nested load when inside `kits/...` or any installed kit dir).
-
-This root `AGENTS.md` now contains only stable global facts (layout, runtime surface, vault model, API routes) that truly apply to every SRE context at session start. Everything else loads lazily via directory nesting or explicit path-glob matches.
+Default to ephemeral GitHub-hosted runners (for example `ubuntu-latest`) with least-privilege permissions (`contents: read` and `persist-credentials: false`), especially for public repositories and untrusted pull requests. If a developer instantiates a private repository from this template and wants to use private or self-hosted runners, implementing and configuring those runners (routing, access controls, and isolation) is the responsibility of that repository's maintainers per internal operations policy. Use the manual [CI runner check](.github/workflows/ci.yml) to verify runner assignment.
