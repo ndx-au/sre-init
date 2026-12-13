@@ -17,6 +17,7 @@ The Sentinel harness is distributed separately (proprietary). This repository ([
 | Look up CLI commands | [CLI reference](cli.md) |
 | Write or edit Lua flows | [Writing flows](writing-flows.md) |
 | Use starter kits and bundles from sre-init | [Kits and bundles](kits-and-bundles.md) |
+| Review updates to customized starter kits | [Upgrade decision and procedure](decisions/kit-upgrades.md) |
 | Build forms, pages, and event wiring | [Forms, events, and UI](forms-events-and-ui.md) |
 | Integrate via HTTP | [HTTP API](http-api.md) |
 | Run day-to-day (dashboard, logs, backups) | [Operations](operations.md) |
