@@ -10,29 +10,7 @@ import tempfile
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def catalog(manifest):
-    bundles = {name: item["kits"] for name, item in manifest["bundles"].items()}
-    bundled = [kit for kits in bundles.values() for kit in kits]
-    manual = manifest["unbundled_kits"]
-    entries = bundled + manual
-    if len(set(entries)) != len(entries):
-        raise ValueError("duplicate manifest kit")
-    disk = {p.name for p in (ROOT / "kits").iterdir() if p.is_dir()}
-    if set(entries) != disk or (len(bundled), len(manual)) != (13, 5):
-        raise ValueError(f"unexpected catalog counts or names: {set(entries) ^ disk}")
-    for name in entries:
-        if yaml.safe_load((ROOT / "kits" / name / "kit.yaml").read_text())["name"] != name:
-            raise ValueError(f"incorrect kit identity: {name}")
-    readme = (ROOT / "README.md").read_text()
-    for profile in ("core", "examples"):
-        row = re.search(rf"^\| `{profile}` \| ([^|]+) \|$", readme, re.M)
-        if not row or len(bundles[profile]) != 5 or sorted(row[1].split(", ")) != sorted(bundles[profile]):
-            raise ValueError(f"README and manifest disagree for {profile}")
-    print("Catalog: 13 bundled + 5 manual, all 18 directories matched")
-    return bundles
+from catalog import ROOT, catalog
 
 
 def missing_links(root):
