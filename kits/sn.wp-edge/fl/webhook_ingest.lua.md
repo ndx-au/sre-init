@@ -24,13 +24,13 @@ Receives and processes HMAC-signed webhook notifications from the WordPress mu-p
 - **Commit-before-invalidate ordering**: Database writes complete before cache invalidation fires, preventing stale reads from cache misses.
 - **Soft delete strategy**: `post_trashed` sets status locally without fetching; `post_deleted` uses `wp_repo.delete_content` which marks status as `deleted` rather than removing the row.
 - **Fetch-on-change**: For publish/update events, the flow fetches the latest version from the REST API rather than trusting the webhook payload, ensuring consistency.
-- **Replay cursor**: Updates `last_ack_seq` checkpoint after each event so the reconcile flow knows where to resume.
+- **Replay cursor**: The shared events module rejects gaps. Only successful contiguous events advance the cursor. A failed or out-of-order delivery returns REPLAY_REQUIRED for subsequent scheduled recovery.
 
 ## Gotchas
 
 - **Signature must match exactly**: The HMAC comparison is strict equality. The `x-sn-signature` header must contain the hex-encoded HMAC-SHA256 of the raw body.
 - **Body must be raw**: The signature is computed over the raw request body string, not a re-serialized version. `ctx.req.body` provides this.
-- **Term fetch uses raw HTTP**: Taxonomy term fetching bypasses the client constructor because it needs to hit a specific term endpoint by ID. Uses `sn.http.get` directly.
+- **Term fetch**: The authenticated WordPress client selects the collection from the event taxonomy.
 - **Cache invalidation is path-based**: Only invalidates URL paths derived from entity type and slug. Listing pages (e.g., `/blog`) should be invalidated by the home path `/`.
 - **Event emission**: Emits `wp.content.changed` after processing so other flows (e.g., search indexing, SSR prerender) can react.
 

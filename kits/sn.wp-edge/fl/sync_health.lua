@@ -19,6 +19,7 @@ function main(params)
   local last_reconcile = sn.md.wp_repo.get_checkpoint("reconcile_last_run") or "never"
   local last_ack_seq = tonumber(sn.md.wp_repo.get_checkpoint("last_ack_seq") or "0")
 
+  local failed_seq = tonumber(sn.md.wp_repo.get_checkpoint("reconcile_failed_seq") or "0")
   local post_count = sn.md.wp_repo.content_count("post", "publish")
   local page_count = sn.md.wp_repo.content_count("page", "publish")
   local draft_count = sn.md.wp_repo.content_count("post", "draft") + sn.md.wp_repo.content_count("page", "draft")
@@ -29,6 +30,9 @@ function main(params)
     sync = {
       last_full_sync = last_sync,
       last_reconcile = last_reconcile,
+      last_reconcile_success = sn.md.wp_repo.get_checkpoint("reconcile_last_success") or "never",
+      failed_seq = failed_seq,
+      retries = tonumber(sn.md.wp_repo.get_checkpoint("reconcile_retries") or "0"),
       last_ack_seq = last_ack_seq,
     },
     content = {
@@ -37,7 +41,7 @@ function main(params)
       drafts = draft_count,
       deleted = deleted_count,
     },
-    healthy = last_sync ~= "never",
+    healthy = last_sync ~= "never" and failed_seq == 0,
   }
 end
 

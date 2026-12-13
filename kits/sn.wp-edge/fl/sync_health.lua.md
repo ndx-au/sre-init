@@ -12,7 +12,7 @@ Operator-facing read-only flow that reports the health and sync status of the ed
 
 ## Triggers
 
-- Manual invocation: `POST /fl/sn-wp-edge:sync-health/run`
+- Manual invocation: `POST /fl/sn-wp-edge:sync_health/run`
 - Can be wired to cron for periodic health reporting
 
 ## Output Shape
@@ -23,7 +23,10 @@ Operator-facing read-only flow that reports the health and sync status of the ed
   "sync": {
     "last_full_sync": "2026-03-16T12:00:00Z",
     "last_reconcile": "2026-03-16T12:05:00Z",
-    "last_ack_seq": 42
+    "last_ack_seq": 42,
+    "last_reconcile_success": "2026-03-16T12:05:05Z",
+    "failed_seq": 0,
+    "retries": 0
   },
   "content": {
     "posts": 150,
@@ -35,7 +38,7 @@ Operator-facing read-only flow that reports the health and sync status of the ed
 }
 ```
 
-The `healthy` flag is `true` when at least one full sync has completed (`last_full_sync ~= "never"`).
+The `healthy` flag is `true` when a full sync has completed and there is no unresolved replay failure. The last attempt and last successful completion are separate timestamps. Failed sequence and consecutive failed runs reset to zero on successful replay.
 
 ## Gotchas
 
