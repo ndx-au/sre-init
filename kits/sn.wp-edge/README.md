@@ -6,10 +6,15 @@ This kit replicates published WordPress content to a local SQLite database and r
 
 Edge nodes do not talk to WordPress directly for page rendering. All reads come from the local replica. The only upstream communication is content sync (REST API fetches) and webhook ingestion.
 
+## Published pages
+
+Run the full sync flow before opening kit pages. The page sandbox reads the kit database through `ctx.db.query`. Use the named listing page and follow its query-string links. Only published content appears in listings and detail pages.
+
 ## Compatibility Matrix
 
 | Surface | Required capability |
 | --- | --- |
+| Page data | Kit database enabled and page sandbox with `ctx.db.query` |
 | Harness | Sentinel with Lua flows, kit modules, ctx.secret and ctx.log |
 | Content | WordPress REST API, sn.http, sn.json and sn.time |
 | Storage | SQLite via sn.db with ordered table bindings and transactions |

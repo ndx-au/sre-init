@@ -6,3 +6,6 @@ version: "1.0.0"
 author: "Sentinel"
 public: false
 protected: true
+
+database:
+  enabled: true

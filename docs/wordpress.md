@@ -34,6 +34,14 @@ Creates:
 
 Requires **Docker** on the harness host for the managed stack.
 
+The generated Compose profile mounts the plugin directory. Ensure the WordPress service also mounts this top-level loader under `volumes` before startup.
+
+```yaml
+- ./sn.wp-central/sn-wp-loader.php:/var/www/html/wp-content/mu-plugins/sn-wp-loader.php:ro
+```
+
+Both mounts must be readable by the WordPress web server. Save Post name permalinks and confirm the plugin version at `/wp-json/sn-wp/v1/status` via the dedicated ingress. See the [disposable trial](wordpress-trial.md) before using the profiles.
+
 ---
 
 ## Start services

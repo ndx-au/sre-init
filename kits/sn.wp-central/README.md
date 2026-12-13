@@ -44,7 +44,7 @@ Expected topology:
 
 ## WordPress Mu-Plugin (`wp-plugin/`)
 
-The `wp-plugin/` directory contains a WordPress must-use plugin that is automatically installed into the WordPress container via Docker volume mount. It is mounted read-only at `/var/www/html/wp-content/mu-plugins/sn-wp/`.
+The `wp-plugin/` directory contains a WordPress must-use plugin. WordPress also needs a top-level loader in its must-use plugin directory. It is mounted read-only at `/var/www/html/wp-content/mu-plugins/sn-wp/`.
 
 ### Capabilities
 
@@ -72,14 +72,15 @@ Set the `sn_wp_preview_url` WordPress option to the base URL of the Sentinel har
 
 ### Installation
 
-The mu-plugin is installed automatically when using the Docker Compose template. The volume mount in `docker-compose.wp-central.yaml`:
+In `docker-compose.wp-central.yaml`, keep the generated directory mount and add the loader mount under the WordPress service before starting it.
 
 ```yaml
 volumes:
   - ./sn.wp-central/wp-plugin:/var/www/html/wp-content/mu-plugins/sn-wp:ro
+  - ./sn.wp-central/sn-wp-loader.php:/var/www/html/wp-content/mu-plugins/sn-wp-loader.php:ro
 ```
 
-No manual installation steps are required.
+Ensure the web server can read both mounts. Set permalinks to Post name, save them and confirm `GET /wp-json/sn-wp/v1/status` through the dedicated ingress returns the installed version. A nested directory alone can leave the routes unregistered.
 
 ## Skill Twins
 

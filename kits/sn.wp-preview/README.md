@@ -8,10 +8,15 @@ This kit runs alongside `sn.wp-central` on the central harness and provides two 
 
 2. **Template source of truth** -- the canonical Go templates, page definitions, and static assets for the public rendering surface live here. Once validated, they are promoted to the dispatch folder at `_data/wp-edge-kit/` for edge node consumption.
 
+## Published pages
+
+Run the full sync flow before opening kit pages. The page sandbox reads the kit database through `ctx.db.query`. Use the named listing page and follow its query-string links. Only published content appears in listings and detail pages.
+
 ## Compatibility Matrix
 
 | Surface | Required capability |
 | --- | --- |
+| Page data | Kit database enabled and page sandbox with `ctx.db.query` |
 | Harness | Sentinel with Lua flows, kit modules, ctx.secret and ctx.log |
 | Content | WordPress REST API, sn.http, sn.json and sn.time |
 | Storage | SQLite via sn.db with ordered table bindings and transactions |
@@ -138,7 +143,7 @@ The preview page is accessed at `/kt/sn/wp-preview/pg/preview?p={post_id}&previe
 1. Edit templates in this kit (`tp/`, `pb/`, `pg/`)
 2. Preview changes using the preview page against live WordPress drafts
 3. Test published content rendering via the post, page, and listing views
-4. When satisfied, run `promote_templates` to copy to `_data/wp-edge-kit/`
+4. When satisfied, run `promote_templates` and follow its manual instructions to copy to `_data/wp-edge-kit/`
 5. Edge nodes sync from the dispatch folder via rsync/SSH or manual copy
 
 This workflow ensures templates are validated against real content before they reach production edge nodes.

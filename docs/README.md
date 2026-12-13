@@ -23,6 +23,7 @@ The Sentinel harness is distributed separately (proprietary). This repository ([
 | Run day-to-day (dashboard, logs, backups) | [Operations](operations.md) |
 | Publish Markdown content (`/cm`, `/ct`) | [CMS](cms.md) |
 | Run headless WordPress (wp-central / wp-edge) | [WordPress](wordpress.md) |
+| Verify a disposable WordPress deployment | [WordPress trial](wordpress-trial.md) |
 | Deploy behind Caddy/Cloudflare or Docker | [Deployment](deployment.md) |
 | Configure S3 storage and backup uploads | [Storage](storage.md) |
 | Activate licenses and install marketplace kits | [Licensing and marketplace](licensing.md) |

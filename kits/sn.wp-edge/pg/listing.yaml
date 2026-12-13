@@ -2,14 +2,16 @@ name: listing
 path: /
 title: WordPress post listing
 description: WordPress post listing — homepage showing recent published posts.
-cache: true
+cache: false
 variables:
   posts: |
-    sn.md.wp_repo.bootstrap()
-    return sn.md.wp_repo.list_content("post", {status = "publish", limit = 20, offset = 0})
+    return ctx.db.query([[
+      SELECT title, slug, excerpt, author_name, date_gmt FROM wp_content
+      WHERE post_type = 'post' AND status = 'publish'
+      ORDER BY date_gmt DESC, id DESC LIMIT 20
+    ]], {})
   categories: |
-    sn.md.wp_repo.bootstrap()
-    return sn.md.wp_repo.list_taxonomies("category")
+    return ctx.db.query("SELECT name FROM wp_taxonomy WHERE taxonomy = 'category' ORDER BY name", {})
   total_posts: |
-    sn.md.wp_repo.bootstrap()
-    return sn.md.wp_repo.content_count("post", "publish")
+    local rows = ctx.db.query("SELECT COUNT(*) AS n FROM wp_content WHERE post_type = 'post' AND status = 'publish'", {})
+    return rows and rows[1].n or 0

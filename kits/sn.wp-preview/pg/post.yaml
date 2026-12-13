@@ -1,28 +1,24 @@
 name: post
-path: /post/:slug
+path: /post
 title: Post
 description: Single WordPress post rendered from local content.
-cache: true
+cache: false
 variables:
-  slug: |
-    return ctx.get("params.slug") or ""
   post: |
-    local slug = ctx.get("params.slug") or ""
-    if slug == "" then return nil end
-    sn.md.wp_repo.bootstrap()
-    return sn.md.wp_repo.get_content_by_slug("post", slug)
+    local slug = ctx.kit.query.slug
+    if not slug or slug == "" then return nil end
+    local rows = ctx.db.query([[
+      SELECT title, content, author_name, date_gmt FROM wp_content
+      WHERE post_type = 'post' AND status = 'publish' AND slug = ? LIMIT 1
+    ]], {slug})
+    return rows and rows[1]
   categories: |
-    local slug = ctx.get("params.slug") or ""
-    if slug == "" then return {} end
-    sn.md.wp_repo.bootstrap()
-    local post = sn.md.wp_repo.get_content_by_slug("post", slug)
-    if not post then return {} end
-    local entries = sn.md.wp_repo.get_content_taxonomies(post.id) or {}
-    local cats = {}
-    for _, e in ipairs(entries) do
-      if e.taxonomy == "category" then
-        local t = sn.md.wp_repo.get_taxonomy(e.taxonomy_id)
-        if t then cats[#cats + 1] = t end
-      end
-    end
-    return cats
+    local slug = ctx.kit.query.slug
+    if not slug or slug == "" then return {} end
+    return ctx.db.query([[
+      SELECT t.name FROM wp_content c
+      JOIN wp_content_taxonomy l ON l.content_id = c.id
+      JOIN wp_taxonomy t ON t.id = l.taxonomy_id AND t.taxonomy = l.taxonomy
+      WHERE c.slug = ? AND c.post_type = 'post' AND c.status = 'publish'
+        AND t.taxonomy = 'category' ORDER BY t.name
+    ]], {slug})

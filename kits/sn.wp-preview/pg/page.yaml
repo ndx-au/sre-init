@@ -1,13 +1,14 @@
 name: page
-path: /page/:slug
+path: /page
 title: Page
 description: Single WordPress page rendered from local content.
-cache: true
+cache: false
 variables:
-  slug: |
-    return ctx.get("params.slug") or ""
   page_content: |
-    local slug = ctx.get("params.slug") or ""
-    if slug == "" then return nil end
-    sn.md.wp_repo.bootstrap()
-    return sn.md.wp_repo.get_content_by_slug("page", slug)
+    local slug = ctx.kit.query.slug
+    if not slug or slug == "" then return nil end
+    local rows = ctx.db.query([[
+      SELECT title, content, author_name, date_gmt FROM wp_content
+      WHERE post_type = 'page' AND status = 'publish' AND slug = ? LIMIT 1
+    ]], {slug})
+    return rows and rows[1]
