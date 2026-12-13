@@ -1,6 +1,35 @@
 -- One ordered writer for both webhooks and scheduled replay.
 sn.md.wp_events = {}
 
+-- WordPress serves current state. A permanent deletion can therefore make an
+-- earlier update unfetchable. Inspect the feed without advancing its cursor.
+local function deleted_later(client, event, id)
+  local entity = event.entity_type
+  if type(entity) ~= "string" or entity == "" then return false end
+  local target = event.event_type:match("^(%a+)_") .. "_deleted"
+  local after, upper = tonumber(event.seq), nil
+  repeat
+    local page = client:fetch_events(after, 100)
+    local data = page.ok and page.data
+    if not data or data.ok == false or type(data.events) ~= "table" then return false end
+    -- Bound lookahead to the first snapshot even if new events arrive.
+    upper = upper or tonumber(data.max_seq)
+    local start = after
+    for _, later in ipairs(data.events) do
+      if tonumber(later.seq) ~= after + 1 or not later.event_id then return false end
+      after = after + 1
+      if upper and after > upper then return false end
+      if later.event_type == target and later.entity_type == entity
+          and tonumber(later.entity_id) == id
+          and tostring(later.event_id) ~= "" and tostring(later.event_id) ~= tostring(event.event_id) then
+        return true
+      end
+    end
+    if not data.has_more or after == start or not upper then return false end
+  until after >= upper
+  return false
+end
+
 local function fetch(client, event, id)
   local kind = event.event_type
   local response, normalize
@@ -21,6 +50,9 @@ local function fetch(client, event, id)
     return nil
   else
     error("unknown event type")
+  end
+  if not response.ok and response.status == 404 and deleted_later(client, event, id) then
+    return nil, true
   end
   if not response.ok or type(response.data) ~= "table" or tonumber(response.data.id) ~= id then
     error("entity fetch failed")
@@ -79,10 +111,14 @@ function sn.md.wp_events.apply(client, event)
   -- Fetch outside the transaction. Check the receipt again inside it in
   -- case a concurrent delivery committed while the request was in flight.
   if not received(key, seq) then
-    local row = fetch(client, event, id)
+    local row, superseded = fetch(client, event, id)
     sn.db.transaction(function()
       if received(key, seq) then return end
-      result = write(event.event_type, id, row)
+      if superseded then
+        result = {changed = false, action = "superseded"}
+      else
+        result = write(event.event_type, id, row)
+      end
       repo.mark_event_processed(key, seq)
     end)
   end

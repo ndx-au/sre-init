@@ -107,7 +107,7 @@ Receives HMAC-signed content change notifications from the WordPress mu-plugin. 
 
 Polls the mu-plugin event replay endpoint (`/wp-json/sn-wp/v1/events?since_seq=N`) to catch any content changes missed by webhooks. Uses the same deduplication and processing logic as `webhook_ingest`. Each event needs a stable ID and contiguous positive sequence. The kit commits the content change and receipt together before advancing `last_ack_seq`. If interrupted, a retry advances the cursor without repeating a committed change. Webhooks that arrive ahead of missing work defer to ordered replay.
 
-A failed page, failed fetch, gap or unknown event stops replay at the last good cursor. Check the origin feed and fix the earliest failing event before retrying. The kit retains post tombstones, removes local media records and removes deleted terms with their relationships. It never deletes origin files.
+A failed page, unresolved fetch, gap or unknown event stops replay at the last good cursor. If WordPress returns 404, Edge checks the ordered feed for a later permanent deletion of the same entity. Only this confirmation allows the obsolete update to receive a receipt without changing content. The deletion still applies in order. Check the origin feed and fix the earliest failing event before retrying. The kit retains post tombstones, removes local media records and removes deleted terms with their relationships. It never deletes origin files.
 
 ### sync_health
 
