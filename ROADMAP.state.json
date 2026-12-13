@@ -186,18 +186,20 @@
           "url": "https://github.com/ndx-au/sre-init/issues/10",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:48:30Z",
+          "updated_at": "2026-12-13T16:00:48Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087",
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675074754",
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675297946",
-            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675327682"
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675327682",
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675517025"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7674900087",
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675074754",
             "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675297946",
-            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675327682"
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675327682",
+            "https://github.com/ndx-au/sre-init/issues/10#issuecomment-7675517025"
           ],
           "flags": []
         },
@@ -208,16 +210,18 @@
           "url": "https://github.com/ndx-au/sre-init/issues/11",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:48:31Z",
+          "updated_at": "2026-12-13T16:00:49Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470",
             "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675075104",
-            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675328044"
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675328044",
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675517402"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7674900470",
             "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675075104",
-            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675328044"
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675328044",
+            "https://github.com/ndx-au/sre-init/issues/11#issuecomment-7675517402"
           ],
           "flags": []
         }
@@ -356,18 +360,20 @@
           "url": "https://github.com/ndx-au/sre-init/issues/20",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:59:39Z",
+          "updated_at": "2026-12-13T16:01:29Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675290768",
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034",
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675470367",
-            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337"
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675527595"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675290768",
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034",
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675470367",
-            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337"
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675527595"
           ],
           "flags": []
         }
@@ -444,5 +450,5 @@
       ]
     }
   },
-  "reconciled_at": "2026-12-13T16:00:30+00:00"
+  "reconciled_at": "2026-12-13T16:01:31+00:00"
 }
