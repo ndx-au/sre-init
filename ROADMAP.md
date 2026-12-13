@@ -46,6 +46,13 @@ Run public catalog, YAML and Lua twin checks on pull requests. Run licensed inst
 - **Exit** — On both builds, install each bundle independently and all four together, then add manual kits. Report every kit by name, including load failures. Require all 15 non-WordPress suites to load and pass with zero skips, at least the audited 55 passing cases and no validation errors for that set. Retain a failing WordPress result separately until M1 passes. A missing build leaves its compatibility claim unverified.
 - **Known-bad controls** — Remove a Lua twin, introduce a failing assertion, stop one kit during loading and omit one version run. Verify the relevant checks fail, later suites still run and the incomplete matrix cannot qualify a release.
 
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P01-S01](https://github.com/ndx-au/sre-init/issues/4) | Enforce public catalog checks on pull requests | None |
+| [P01-S02](https://github.com/ndx-au/sre-init/issues/5) | Run all installed kits and report version coverage | None |
+| [P01-S03](https://github.com/ndx-au/sre-init/issues/6) | Qualify the minimum and current licensed builds | P01-S02 |
+| [P01-S04](https://github.com/ndx-au/sre-init/issues/7) | Independently verify P01 exit gates | P01-S01, P01-S02, P01-S03, P00-S03 |
+
 ### P02 — Restore WordPress package and test compatibility
 
 **M1 · Entry** — P01 passed with reproducible WordPress diagnostics. Covers [WordPress profiles](docs/wordpress.md) and fixes 2–4.
@@ -54,6 +61,13 @@ Add both compatibility matrices and seven missing flow tests. Correct parameter 
 
 - **Exit** — Both WordPress installs and the combined 13-kit install validate cleanly on the M0 matrix. All three WordPress suites load with zero failures or skips. Exercise all 17 Central and 63 Preview baseline cases plus the new flow cases. Verify database round trips, identical repository behavior and actual scheduled reconciliation.
 - **Known-bad controls** — Remove a required flow test, restore a scalar database binding, omit the agreed ingress field and disable the schedule. Require distinct failures in validation, database, contract and scheduled-run checks.
+
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P02-S01](https://github.com/ndx-au/sre-init/issues/8) | Restore WordPress package discovery and Central contracts | None |
+| [P02-S02](https://github.com/ndx-au/sre-init/issues/9) | Align Preview and Edge database contracts | None |
+| [P02-S03](https://github.com/ndx-au/sre-init/issues/10) | Qualify WordPress installations and scheduled replay on both builds | P02-S01, P02-S02 |
+| [P02-S04](https://github.com/ndx-au/sre-init/issues/11) | Independently verify P02 exit gates | P02-S01, P02-S02, P02-S03, P01-S04 |
 
 ### P03 — Protect replay progress across failures
 
