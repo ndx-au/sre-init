@@ -16,7 +16,7 @@ M0 can ship independently. Prioritize M1 after M0. P05 may proceed if an externa
 
 ## Verification and ownership
 
-Use the [agent workflow](AGENTS.md) and [workslice template](.github/ISSUE_TEMPLATE/workslice.md). At each phase entry search open and closed issues, map each deliverable and gate to a Pnn-Snn issue with dependencies, and reserve independent review. Create ROADMAP.state.json with the first live mappings. Keep later phases unmapped until entry.
+Use the [agent workflow](AGENTS.md) and [workslice template](.github/ISSUE_TEMPLATE/workslice.md). At each phase entry search open and closed issues, map each deliverable and gate to a Pnn-Snn issue with dependencies, and reserve independent review. Create ROADMAP.state.json with the first live mappings. Full-auto opened all six phases for independent work. Entry conditions still govern integrated acceptance. Each review slice depends on its predecessor gate where applicable.
 
 For every gate, run the good case and each known-bad control through the same check in separate disposable copies. A control must fail for the intended reason. Record the revision, harness version, fixture, commands, expected and observed outcomes and sanitized logs on the owning issue. An independent reviewer repeats the decisive checks at the final revision. Missing evidence, skipped required cases and unavailable external environments keep the affected gate open.
 
@@ -78,12 +78,24 @@ Define deletion and unknown-event handling. Advance acknowledgement only through
 - **Exit** — Deliver events 1–3, fail the fetch for 2 and observe a failed run with cursor 1. Restart, recover and redeliver the page. Require cursor 3, correct final content and one effective change per event. Repeat with a page fetch failure and interruption between write and acknowledgement. Verify outcomes through supported APIs.
 - **Known-bad controls** — Advance past 2, report a failed page as successful, and replay a write without deduplication in separate fixtures. The same checks must detect lost work, false success and duplicate effects.
 
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P03-S01](https://github.com/ndx-au/sre-init/issues/15) | Make replay acknowledgement contiguous and observable | None |
+| [P03-S02](https://github.com/ndx-au/sre-init/issues/16) | Verify restart recovery through supported APIs | P03-S01 |
+| [P03-S03](https://github.com/ndx-au/sre-init/issues/17) | Independently verify P03 exit gates | P03-S01, P03-S02, P02-S04 |
+
 ### P04 — Qualify the full WordPress workflow
 
 **M1 · Entry** — P03 passed. Arrange a disposable WordPress origin with the supported plugin, licensed harness instances and test storage. Covers [WordPress operations](docs/wordpress.md) and fixes 1–4.
 
 - **Exit** — Verify an unconfigured vault gives an actionable failure before external writes. Configure through the API. Publish content and media, preview a change, promote it, interrupt delivery, update and delete content, then recover through scheduled replay. Compare visible content, media and deletion state with the origin after each stage. Require two consecutive clean runs, zero missing or duplicate changes and no unresolved M1 defects. Attach evidence before changing support labels.
 - **Known-bad controls** — Leave the vault unavailable for the positive trial, suppress recovery after a confirmed delivery gap and retain a deleted item. Each must prevent qualification.
+
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P04-S01](https://github.com/ndx-au/sre-init/issues/18) | Prepare a repeatable WordPress trial and acceptance checks | None |
+| [P04-S02](https://github.com/ndx-au/sre-init/issues/19) | Run two live central, preview and edge trials | P04-S01 |
+| [P04-S03](https://github.com/ndx-au/sre-init/issues/20) | Independently verify P04 exit gates | P04-S01, P04-S02, P03-S03 |
 
 ### P05 — Evaluate upgrades on customized projects
 

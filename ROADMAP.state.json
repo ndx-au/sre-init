@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/sre-init",
-  "roadmap_sha256": "e240cd0b4d179cf091003c82b96cbed91771c8dea6fb23c4ab9b76872017831c",
+  "roadmap_sha256": "8c3b0bca149dc4d395fe8d8277908eb00255455ba4823dd2dfbcc8a3f868bbc9",
   "phases": {
     "P00": {
       "status": "mapped",
@@ -154,14 +154,88 @@
       ]
     },
     "P03": {
-      "status": "unplanned",
+      "status": "mapped",
       "complete": false,
-      "slices": []
+      "slices": [
+        {
+          "id": "P03-S01",
+          "required": true,
+          "number": 15,
+          "url": "https://github.com/ndx-au/sre-init/issues/15",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:11Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S02",
+          "required": true,
+          "number": 16,
+          "url": "https://github.com/ndx-au/sre-init/issues/16",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:14Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S03",
+          "required": true,
+          "number": 17,
+          "url": "https://github.com/ndx-au/sre-init/issues/17",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:15Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        }
+      ]
     },
     "P04": {
-      "status": "unplanned",
+      "status": "mapped",
       "complete": false,
-      "slices": []
+      "slices": [
+        {
+          "id": "P04-S01",
+          "required": true,
+          "number": 18,
+          "url": "https://github.com/ndx-au/sre-init/issues/18",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:18Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S02",
+          "required": true,
+          "number": 19,
+          "url": "https://github.com/ndx-au/sre-init/issues/19",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:20Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S03",
+          "required": true,
+          "number": 20,
+          "url": "https://github.com/ndx-au/sre-init/issues/20",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-13T15:13:22Z",
+          "comments": [],
+          "evidence": [],
+          "flags": []
+        }
+      ]
     },
     "P05": {
       "status": "mapped",
@@ -206,5 +280,5 @@
       ]
     }
   },
-  "reconciled_at": "2026-12-13T15:13:00+00:00"
+  "reconciled_at": "2026-12-13T15:13:41+00:00"
 }
