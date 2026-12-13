@@ -18,7 +18,7 @@ Run the full sync flow before opening kit pages. The page sandbox reads the kit 
 | Harness | Sentinel with Lua flows, kit modules, ctx.secret and ctx.log |
 | Content | WordPress REST API, sn.http, sn.json and sn.time |
 | Storage | SQLite via sn.db with ordered table bindings and transactions |
-| Events | Cron every 15 minutes, webhook, sn.crypto and the WordPress replay feed |
+| Events | Cron every 15 minutes, HMAC webhook authentication and the WordPress replay feed |
 
 Run repository tests in a fresh disposable project. They insert sample records and expect an empty store. Live WordPress qualification remains pending.
 
@@ -104,7 +104,7 @@ Bulk import of all published WordPress content into the local SQLite replica. Sy
 
 **Trigger**: Webhook (`POST /wh/sn-wp-edge/change`)
 
-Receives HMAC-signed content change notifications from the WordPress mu-plugin. Verifies the `X-SN-Signature` header against `wp_webhook_secret`, deduplicates using `wp_processed_events`, fetches fresh content from the REST API, updates local state, and invalidates affected page caches. Emits `wp.content.changed` events for downstream consumers.
+Receives HMAC-signed content change notifications from the WordPress mu-plugin. The harness verifies the `X-SN-Signature` header against `wp_webhook_secret` before dispatch. The flow accepts only webhook triggers, deduplicates using `wp_processed_events`, fetches fresh content from the REST API, updates local state, and invalidates affected page caches. Emits `wp.content.changed` events for downstream consumers.
 
 ### reconcile
 

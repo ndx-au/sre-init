@@ -5,14 +5,14 @@ description: HMAC-verified webhook handler for WordPress content change events f
 
 ## Purpose
 
-Receives and processes HMAC-signed webhook notifications from the WordPress mu-plugin (via sn.wp-central). When content changes in WordPress, the mu-plugin POSTs a signed event to edge nodes. This flow verifies the signature, deduplicates events, fetches fresh content from the REST API, updates local state, and invalidates affected caches.
+Receives and processes HMAC-signed webhook notifications from the WordPress mu-plugin (via sn.wp-central). When content changes in WordPress, the mu-plugin POSTs a signed event to edge nodes. The harness authenticates the event before dispatch. This flow deduplicates events, fetches fresh content from the REST API, updates local state, and invalidates affected caches.
 
 ## Dependencies
 
 - **Modules**: `wordpress_client.lua`, `normalize.lua`, `repository.lua`
 - **Secrets**: `wp_webhook_secret` (HMAC key), `wp_central_origin`, `wp_central_username`, `wp_central_app_password`
 - **Database**: Kit-scoped SQLite via `sn.db.*` (wp_content, wp_processed_events, wp_sync_checkpoint tables)
-- **Crypto**: `sn.crypto.hmac_sha256` for signature verification
+- **Trigger**: Sentinel webhook HMAC-SHA256 authentication with the vault key and X-SN-Signature header
 
 ## Triggers
 
@@ -28,8 +28,8 @@ Receives and processes HMAC-signed webhook notifications from the WordPress mu-p
 
 ## Gotchas
 
-- **Signature must match exactly**: The HMAC comparison is strict equality. The `x-sn-signature` header must contain the hex-encoded HMAC-SHA256 of the raw body.
-- **Body must be raw**: The signature is computed over the raw request body string, not a re-serialized version. `ctx.req.body` provides this.
+- **HMAC** covers the original request bytes. Forward the exact WordPress body and signature to the authenticated webhook. The harness parses the verified body into parameters. The flow rejects direct manual invocations and missing vault configuration.
+- **Routing** uses the callback path without query parameters. After changing the trigger configuration, restart the disposable harness and verify actual delivery before deployment.
 - **Term fetch**: The authenticated WordPress client selects the collection from the event taxonomy.
 - **Cache invalidation is path-based**: Only invalidates URL paths derived from entity type and slug. Listing pages (e.g., `/blog`) should be invalidated by the home path `/`.
 - **Event emission**: Emits `wp.content.changed` after processing so other flows (e.g., search indexing, SSR prerender) can react.

@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ if .page_content }}{{ .page_content.title }}{{ else }}Page Not Found{{ end }}</title>
-    <link rel="stylesheet" href="pb/styles.css">
+    <link rel="stylesheet" href="{{ .kit_root }}/pb/styles.css">
 </head>
 <body>
     <header class="sn-site-header">
         <nav>
-            <a href="listing" class="sn-home-link">Home</a>
+            <a href="{{ .kit_root }}/listing" class="sn-home-link">Home</a>
         </nav>
     </header>
     <main class="sn-content">
@@ -24,7 +24,7 @@
         <div class="sn-not-found">
             <h1>Page Not Found</h1>
             <p>The requested page could not be found.</p>
-            <a href="listing">Back to home</a>
+            <a href="{{ .kit_root }}/listing">Back to home</a>
         </div>
         {{ end }}
     </main>

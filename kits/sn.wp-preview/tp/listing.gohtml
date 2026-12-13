@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blog</title>
-    <link rel="stylesheet" href="pb/styles.css">
+    <link rel="stylesheet" href="{{ .kit_root }}/pb/styles.css">
 </head>
 <body>
     <header class="sn-site-header">
         <nav>
-            <a href="listing" class="sn-home-link">Home</a>
+            <a href="{{ .kit_root }}/listing" class="sn-home-link">Home</a>
         </nav>
     </header>
     <main class="sn-content">
@@ -23,7 +23,7 @@
         <div class="sn-post-list">
             {{ range .posts }}
             <article class="sn-post-summary">
-                <h2><a href="post?slug={{ .slug }}">{{ .title }}</a></h2>
+                <h2><a href="{{ $.kit_root }}/post?slug={{ .slug }}">{{ .title }}</a></h2>
                 <div class="sn-post-meta">
                     {{ if .author_name }}<span class="sn-author">{{ .author_name }}</span>{{ end }}
                     {{ if .date_gmt }}<time datetime="{{ .date_gmt }}">{{ .date_gmt }}</time>{{ end }}

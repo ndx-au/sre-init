@@ -4,6 +4,8 @@ title: Post
 description: Single WordPress post rendered from local content.
 cache: false
 variables:
+  kit_root: |
+    return "/kt/sn/" .. (ctx.kit.name == "sn.wp-preview" and "wp-preview" or "wp-edge")
   post: |
     local slug = ctx.kit.query.slug
     if not slug or slug == "" then return nil end

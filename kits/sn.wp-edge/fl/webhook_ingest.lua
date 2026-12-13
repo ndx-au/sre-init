@@ -2,13 +2,18 @@
 --
 -- Triggered by: webhook POST to /wh/sn-wp-edge/change
 -- The mu-plugin sends signed events when content changes in WordPress.
--- This flow verifies the signature, deduplicates, fetches fresh content,
+-- The harness verifies the signature before this flow deduplicates, fetches fresh content,
 -- updates local state, and invalidates affected caches.
 
 -- The standalone test loader has no trigger constructors.
 if webhook then
   triggers = {
-    webhook("/sn-wp-edge/change"),
+    webhook("/sn-wp-edge/change", {
+      auth = "hmac",
+      key = "wp_webhook_secret",
+      alg = "sha256",
+      sig_hdr = "X-SN-Signature",
+    }),
   }
 end
 
@@ -39,15 +44,6 @@ local function new_client()
   })
 end
 
-local function verify_signature(signature, body, secret)
-  if not secret or secret == "" then
-    ctx.log("warn", "no webhook secret configured")
-    return false
-  end
-  local expected = sn.crypto.hmac_sha256(secret, body)
-  return signature == expected
-end
-
 local function invalidate_for_event(event)
   local paths = {}
   if event.entity_type == "post" then
@@ -67,24 +63,18 @@ end
 function setup() end
 
 function main(params)
-  ensure_modules()
-
-  -- 1. Verify HMAC signature
-  local signature = ctx.req.headers["x-sn-signature"] or ""
-  local body = ctx.req.body or ""
+  -- Only accept deliveries from the authenticated webhook trigger.
+  -- The request body has already been parsed into the flow parameters.
   local secret = ctx.secret("wp_webhook_secret")
-
-  if not verify_signature(signature, body, secret) then
-    ctx.log("warn", "webhook signature verification failed")
+  if ctx.trigger_type ~= "webhook" or not secret or secret == "" then
     return {ok = false, err = "INVALID_SIGNATURE"}
   end
-
-  -- 2. Parse event payload
-  local event = sn.json.dec(body)
+  local event = params
   if not event or not event.event_id then
     return {ok = false, err = "INVALID_PAYLOAD"}
   end
 
+  ensure_modules()
   sn.md.wp_repo.bootstrap()
   if not sn.md.wp_events then require("md/events") end
   local ok, result = pcall(sn.md.wp_events.apply, new_client(), event)
