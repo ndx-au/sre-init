@@ -113,6 +113,10 @@ function sn.md.wp_events.apply(client, event)
   if not received(key, seq) then
     local row, superseded = fetch(client, event, id)
     sn.db.transaction(function()
+      -- Reserve the SQLite writer before reading a receipt. A deferred read
+      -- snapshot cannot be promoted after another replay commits (517).
+      -- This statement takes the write lock without touching any receipt.
+      sn.db.exec("UPDATE wp_processed_events SET seq = seq WHERE 0")
       if received(key, seq) then return end
       if superseded then
         result = {changed = false, action = "superseded"}
