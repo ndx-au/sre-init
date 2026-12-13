@@ -93,3 +93,9 @@ Compare a native update procedure with a local Copier trial on the same inputs. 
 
 - **Exit** — Preview all changed paths before writing. Preserve unrelated work byte for byte, require explicit resolution of overlapping edits, validate and run affected suites after upgrade, then demonstrate rollback to the starting file hashes. A second application of the same resolved update produces no diff.
 - **Known-bad controls** — Hide an overwrite from the preview, silently replace a customized twin and omit a file from rollback. Require the preview, preservation and rollback checks to catch each defect. Withhold upgrade support if any control escapes.
+
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P05-S01](https://github.com/ndx-au/sre-init/issues/12) | Compare a native update and Copier on identical project edits | None |
+| [P05-S02](https://github.com/ndx-au/sre-init/issues/13) | Qualify upgrades against two released template tags | P05-S01 |
+| [P05-S03](https://github.com/ndx-au/sre-init/issues/14) | Independently verify P05 exit gates | P05-S01, P05-S02, P01-S04 |
