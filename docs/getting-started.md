@@ -46,10 +46,15 @@ sentinel sre init --with-bundle core
 sentinel sre bundle install core
 ```
 
-**Offline / air-gapped:**
+**Offline / air-gapped**
+
+Start in a fresh directory with `SRE_INIT` set to the absolute path of the checkout. The command below installs five core kits. Substitute `examples` for the five example kits. Omit `--with-bundle core` for a bare scaffold with zero kits. All three can pass validation, so check the actual names against [Kits and bundles](kits-and-bundles.md). Some releases omit the manual and manifest linked in the generated README.
 
 ```bash
-sentinel sre init --with-local /path/to/sre-init
+sentinel sre init -p . --with-local "$SRE_INIT" --with-bundle core -n
+if [ ! -e docs ] && [ ! -L docs ]; then cp -R "$SRE_INIT/docs" .; fi
+if [ ! -e manifest.yaml ] && [ ! -L manifest.yaml ]; then cp "$SRE_INIT/manifest.yaml" .; fi
+sentinel sre validate -p .
 ```
 
 **Multiple SREs in one git repo:**

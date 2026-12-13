@@ -1,6 +1,6 @@
 # Licensing and marketplace
 
-Sentinel can integrate with the **Sentinel Kit Marketplace (SKM)** to install signed kits, manage licenses, and receive updates. Starter bundles from [sre-init](https://github.com/ndx-video/sre-init) install without SKM when using `--with-bundle` or `--with-local`.
+Sentinel can integrate with the **Sentinel Kit Marketplace (SKM)** to install signed kits, manage licenses, and receive updates. Starter bundles from [sre-init](https://github.com/ndx-au/sre-init) install without SKM when using `--with-local PATH --with-bundle core`.
 
 ---
 

@@ -4,7 +4,7 @@ If this file was copied into an initialized SRE without AGENT-REFERENCE.md, skip
 
 ## Sentinel SRE — agent orientation
 
-Read the [workspace AGENTS.md](../AGENTS.md) first if it exists.
+Read the workspace `../AGENTS.md` first if it exists.
 
 Starter kits and skills for Sentinel Runtime Environments. The harness is a separate project. Read the [README](README.md) and the [SRE core skill](skills/sre-core/SKILL.md).
 

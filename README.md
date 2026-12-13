@@ -1,6 +1,6 @@
 # sre-init
 
-**Production-ready starter kits, bundles, and agent skills** for Sentinel Runtime Environments (SREs).
+**Starter kits, bundles, and agent skills** for Sentinel Runtime Environments (SREs).
 
 The Sentinel harness is distributed separately under license from NDX. This repository is **open-source template content** (MIT) that `sentinel sre init` copies into new projects — kits, skills, and operator docs without `.git/` metadata from this repo.
 
@@ -25,25 +25,28 @@ Bookmark: [docs/README.md](docs/README.md) for the complete table of contents.
 
 ## Quick start
 
+For an offline install, set `SRE_INIT` to the absolute path of this checkout. In an empty directory choose **one** command. The local path selects a source. Use a bundle selector to include kits in these examples.
+
 ```bash
-# Minimal scaffold: sentinel.yaml, .sentinel/, README.md, CLAUDE.md — no kits
-sentinel sre init
-
-# Recommended: core automation stack from this repo
-sentinel sre init --with-bundle core
-
-# Or install bundles after init
-sentinel sre bundle install core
-
-# Air-gapped / no git fetch
-sentinel sre init --with-local /path/to/sre-init
-
-# Run
-sentinel harness start -p .
-sentinel dashboard start   # UI on :9090, proxies harness :8080
+# Bare scaffold (zero kits)
+sentinel sre init -p . --with-local "$SRE_INIT" -n
+# Core automation (five kits)
+sentinel sre init -p . --with-local "$SRE_INIT" --with-bundle core -n
+# Examples (five kits)
+sentinel sre init -p . --with-local "$SRE_INIT" --with-bundle examples -n
 ```
 
-WordPress profiles:
+Complete the offline install in the same directory. Some builds generate an older README linking to missing files. Keep the manual and manifest alongside it. These commands only create missing destinations in a fresh project.
+
+```bash
+if [ ! -e docs ] && [ ! -L docs ]; then cp -R "$SRE_INIT/docs" .; fi
+if [ ! -e manifest.yaml ] && [ ! -L manifest.yaml ]; then cp "$SRE_INIT/manifest.yaml" .; fi
+sentinel sre validate -p .
+```
+
+Check the kit count **and names** against the table below. Validation can succeed with zero kits. For a network install, use `sentinel sre init -p . --with-bundle core`. See [Getting started](docs/getting-started.md) for startup.
+
+**WordPress is unqualified.** Validation, replay recovery and the live workflow still need qualification. Use disposable projects for trials.
 
 ```bash
 sentinel sre init -p central --wp-central
@@ -65,6 +68,8 @@ Defined in [`manifest.yaml`](manifest.yaml). Requires harness `>= requires_harne
 | `wp-central` | sn.wp-central, sn.wp-preview |
 | `wp-edge` | sn.wp-edge |
 
+The `sn.telemetry` expiration notice returns a stub with `configured=false`. It sends no email.
+
 Kits present in `kits/` but not in a bundle can be copied manually — see [Kits and bundles](docs/kits-and-bundles.md).
 
 ---
@@ -81,22 +86,22 @@ Installed to `.claude/skills/` when you use `--with-bundle` or `bundle install`:
 | `sre-config` | `sentinel.yaml` vs `.sentinel/config.json` |
 | `sre-n8n-converter` | Migrating n8n exports to kits |
 
-Project-level `CLAUDE.md` (copied on init) is a short agent cheat sheet; the manual above is the deep reference.
+Check the generated `CLAUDE.md` for agent guidance and the manual above for operator details.
 
 ---
 
 ## Repository layout
 
 ```
-docs/           Operator's Manual (this repo only — not copied on init)
+docs/           Operator manual (copy separately for offline use)
 kits/           Starter and example kits
 skills/         Agent skills → .claude/skills/ on bundle install
 manifest.yaml   Bundle definitions and harness compatibility
-CLAUDE.md       Short agent orientation (copied to SRE root on init)
-README.md       This file (copied to SRE root on init)
+CLAUDE.md       Short agent orientation
+README.md       Source guide (the generated project README may differ)
 ```
 
-Each kit includes `kit.yaml`, `README.md` (compatibility matrix), Lua tests, and skill twins.
+Check the [compatibility audit](docs/overhaul-audit.md) for gaps in test and documentation coverage.
 
 ---
 
@@ -111,7 +116,7 @@ New projects get `sentinel.yaml` with:
 
 ## Releases
 
-Tagged at [github.com/ndx-video/sre-init/releases](https://github.com/ndx-video/sre-init/releases). The Sentinel harness resolves kits from this repository at runtime (git, marketplace, or `--with-local`).
+Tagged at [github.com/ndx-au/sre-init/releases](https://github.com/ndx-au/sre-init/releases). The Sentinel harness resolves kits from this repository at runtime (git, marketplace, or `--with-local`).
 
 When Sentinel behavior changes, update the matching page under [`docs/`](docs/README.md).
 
@@ -119,8 +124,8 @@ When Sentinel behavior changes, update the matching page under [`docs/`](docs/RE
 
 ## Contributing
 
-- Ship only production-ready kits under `kits/`.
-- Run `sentinel sre validate` before opening a PR.
+- With Python 3, PyYAML and Sentinel installed, run `python3 scripts/check-install.py --controls` to test fresh projects and failure cases. Use `--sentinel /path/to/binary` to select a harness.
+- Run `sentinel sre validate -p .` in each initialized project before opening a PR.
 - Keep operator documentation in `docs/`; do not commit local maintainer notes (`LOCAL.md` is gitignored).
 
 Source contributors should read [AGENTS.md](AGENTS.md), the [roadmap](ROADMAP.md) and the [progress log specification](.progress/README.md).

@@ -1,5 +1,7 @@
 # WordPress (headless platform)
 
+**Unqualified profiles.** Use disposable installations until validation, replay recovery and the live workflow have passed.
+
 The **wp-central** and **wp-edge** bundles implement a three-kit headless WordPress platform. Operators use WordPress admin for content; Sentinel synchronizes to edge nodes.
 
 ---
