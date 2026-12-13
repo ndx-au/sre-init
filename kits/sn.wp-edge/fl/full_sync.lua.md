@@ -36,3 +36,7 @@ Hydrates the local content database from the WordPress REST API managed by sn.wp
 ## Recent Changes
 
 - 2026-03-16: Initial creation for sn.wp-edge kit, adapted from sn.wp-preview.
+
+The standalone suite calls `wp_full_sync`, an alias for this flow’s `main` during test discovery.
+All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.
+Load absent kit modules through the runtime module loader before use.

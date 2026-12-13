@@ -12,7 +12,7 @@ function before_each()
 end
 
 function test_status_returns_edge_contract_snapshot()
-  local result = main({})
+  local result = wp_status({})
 
   sn.test.eq(result.ok, true)
   sn.test.eq(result.source_authority, "sn.wp-central")

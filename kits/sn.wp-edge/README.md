@@ -6,6 +6,17 @@ This kit replicates published WordPress content to a local SQLite database and r
 
 Edge nodes do not talk to WordPress directly for page rendering. All reads come from the local replica. The only upstream communication is content sync (REST API fetches) and webhook ingestion.
 
+## Compatibility Matrix
+
+| Surface | Required capability |
+| --- | --- |
+| Harness | Sentinel with Lua flows, kit modules, ctx.secret and ctx.log |
+| Content | WordPress REST API, sn.http, sn.json and sn.time |
+| Storage | SQLite via sn.db with ordered table bindings and transactions |
+| Events | Cron every 15 minutes, webhook, sn.crypto and the WordPress replay feed |
+
+Run repository tests in a fresh disposable project. They insert sample records and expect an empty store. Live WordPress qualification remains pending.
+
 ## Kit Structure
 
 ```

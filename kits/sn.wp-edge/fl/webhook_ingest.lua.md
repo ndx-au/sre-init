@@ -37,3 +37,9 @@ Receives and processes HMAC-signed webhook notifications from the WordPress mu-p
 ## Recent Changes
 
 - 2026-03-16: Initial creation for sn.wp-edge kit.
+
+- Register the trigger in the live harness. Standalone test loading lacks the trigger constructor. Trash updates bind both values as one ordered table.
+
+The standalone suite calls `wp_webhook_ingest`, an alias for this flow’s `main` during test discovery.
+All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.
+Load absent kit modules through the runtime module loader before use.

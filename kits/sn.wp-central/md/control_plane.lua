@@ -9,6 +9,7 @@ local contract = {
   stack_stub = "wp-central",
   wordpress_internal_origin = "http://127.0.0.1:18080",
   ingress = {
+    harness_only = true,
     wordpress_public_port = 8800,
     dedicated_wp_port = true,
     tailnet_admin_via_wp_port = true,

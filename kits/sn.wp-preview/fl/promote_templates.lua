@@ -9,6 +9,8 @@
 --   cp -r sn.wp-preview/pb/ _data/wp-edge-kit/pb/
 --   cp -r sn.wp-preview/pg/ _data/wp-edge-kit/pg/
 
+function setup() end
+
 function main(params)
   -- This flow requires a runtime helper for file operations.
   -- For now, log the intent and return instructions.
@@ -30,3 +32,12 @@ function main(params)
     note = "Automated file copy will be available when sn.fs API is added to the runtime.",
   }
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_promote_templates = main end

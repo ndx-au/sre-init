@@ -14,3 +14,5 @@ Define the phase-0 control-plane assumptions for `sn.wp-central`.
 - `sn.wp-central` is the only supported ingress boundary
 - tailnet `wp-admin` traffic targets the harness, not the raw WordPress container
 - central is the authority for canonical routes and asset publication
+
+`ingress.harness_only` is true. The dedicated harness port owns public and admin ingress.

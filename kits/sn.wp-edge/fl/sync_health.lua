@@ -5,9 +5,11 @@
 
 local function ensure_modules()
   if not sn or not sn.md or not sn.md.wp_repo then
-    error("sn.md.wp_repo module not loaded")
+    require("md/repository")
   end
 end
+
+function setup() end
 
 function main(params)
   ensure_modules()
@@ -38,3 +40,12 @@ function main(params)
     healthy = last_sync ~= "never",
   }
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_sync_health = main end

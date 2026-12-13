@@ -17,6 +17,9 @@ function failed(err)
   error(err)
 end
 
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_status = main end
+
 return {
   setup = setup,
   main = main,

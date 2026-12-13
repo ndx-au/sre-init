@@ -11,13 +11,13 @@ local function ensure_modules()
     error("sn.md namespace not available")
   end
   if not sn.md.wp_client then
-    error("sn.md.wp_client module not loaded")
+    require("md/wordpress_client")
   end
   if not sn.md.wp_normalize then
-    error("sn.md.wp_normalize module not loaded")
+    require("md/normalize")
   end
   if not sn.md.wp_repo then
-    error("sn.md.wp_repo module not loaded")
+    require("md/repository")
   end
 end
 
@@ -28,6 +28,8 @@ local function new_client()
     app_password = ctx.secret("wp_central_app_password"),
   })
 end
+
+function setup() end
 
 function main(params)
   ensure_modules()
@@ -81,3 +83,12 @@ function main(params)
     return {ok = true, data = row}
   end
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_preview_fetch = main end

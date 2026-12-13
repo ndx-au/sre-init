@@ -47,3 +47,5 @@ Invoked by other flows or events when WordPress media changes are detected. No d
 ## Recent Changes
 
 - 2026-03-16: Initial creation. Content-addressed media publication with conditional writes.
+
+The standalone loader exposes the returned table as `wp_publish_media` to tests. No filesystem module loader is needed.

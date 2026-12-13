@@ -82,3 +82,5 @@ Shared WordPress content repository module (`sn.md.wp_repo`). Manages the local 
 ## Recent Changes
 
 - 2026-03-16: Initial creation — full schema, CRUD, sync state, and query helpers.
+
+- Bind SQL placeholders with a single ordered parameter table for all three database methods. Keep both installed copies and repository tests identical.

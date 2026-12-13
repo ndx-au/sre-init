@@ -4,9 +4,12 @@
 -- feed from the mu-plugin, processes any events that were missed by the
 -- webhook handler, and updates the local replay cursor.
 
-triggers = {
-  cron("*/15 * * * *"),
-}
+-- The standalone test loader has no trigger constructors.
+if cron then
+  triggers = {
+    cron("*/15 * * * *"),
+  }
+end
 
 -- ---------------------------------------------------------------------------
 -- Helpers (shared with webhook_ingest)
@@ -17,13 +20,13 @@ local function ensure_modules()
     error("sn.md namespace not available")
   end
   if not sn.md.wp_client then
-    error("sn.md.wp_client module not loaded — require wordpress_client.lua")
+    require("md/wordpress_client")
   end
   if not sn.md.wp_normalize then
-    error("sn.md.wp_normalize module not loaded — require normalize.lua")
+    require("md/normalize")
   end
   if not sn.md.wp_repo then
-    error("sn.md.wp_repo module not loaded — require repository.lua")
+    require("md/repository")
   end
 end
 
@@ -104,7 +107,7 @@ local function process_event(event)
   elseif etype == "post_trashed" then
     sn.db.exec(
       "UPDATE wp_content SET status = 'trash', synced_at = ? WHERE id = ?",
-      sn.time.now(), entity_id
+      {sn.time.now(), entity_id}
     )
     return {changed = true, action = "trashed"}
 
@@ -156,6 +159,8 @@ end
 -- ---------------------------------------------------------------------------
 -- Main
 -- ---------------------------------------------------------------------------
+
+function setup() end
 
 function main(params)
   ensure_modules()
@@ -216,3 +221,12 @@ function main(params)
     last_seq = last_seq,
   }
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_reconcile = main end
