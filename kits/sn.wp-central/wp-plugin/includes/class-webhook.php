@@ -22,6 +22,12 @@ class SN_WP_Webhook {
      * Deliver an event to all active (non-expired, non-tombstoned) edge nodes.
      */
     public function deliver_to_active_nodes($event_row, $event_id) {
+        // Use the same persisted identifier as the REST replay feed.
+        if (intval($event_id) < 1) {
+            return;
+        }
+        $event_row['event_id'] = intval($event_id);
+
         $nodes = $this->get_active_nodes();
         if (empty($nodes)) {
             return;

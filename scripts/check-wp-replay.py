@@ -163,9 +163,9 @@ def trial(binary, feed, fault, control=None):
         substitute(replay, "if cron then", "if false then")
         (kit / "fl/observe.lua").write_text(OBSERVE)
         if control == "skip":
-            substitute(replay, "local outcome = sn.md.wp_events.apply(client, event)",
-                       "if event.seq == 2 then repo.set_checkpoint('last_ack_seq', '2') end\n"
-                       "        local outcome = sn.md.wp_events.apply(client, event)")
+            substitute(replay, 'repo.set_checkpoint("reconcile_failed_seq", tostring(cursor + 1))',
+                       'repo.set_checkpoint("reconcile_failed_seq", tostring(cursor + 1))\n'
+                       '    repo.set_checkpoint("last_ack_seq", tostring(cursor + 1))')
         elif control == "success":
             substitute(replay, 'error("page fetch failed")', "return")
         elif control == "duplicate":
@@ -223,7 +223,7 @@ def main():
         for fault in ("entity", "page", "interrupt"):
             trial(binary, feed, fault)
         if args.controls:
-            for fault, mutation, reason in (("entity", "skip", "expected failure, got SUCCESS"),
+            for fault, mutation, reason in (("entity", "skip", "wrong failed state"),
                                              ("page", "success", "expected failure, got SUCCESS"),
                                              ("interrupt", "duplicate", "incorrect effective writes")):
                 try:
