@@ -83,7 +83,10 @@ class SN_WP_Change_Tracker {
             $row['payload'] = wp_json_encode($row['payload']);
         }
 
-        $wpdb->insert($table, $row);
+        if ($wpdb->insert($table, $row) === false) {
+            error_log('[sn-wp] Event insert failed, delivery suppressed');
+            return;
+        }
 
         do_action('sn_wp_event_recorded', $row, $wpdb->insert_id);
     }
