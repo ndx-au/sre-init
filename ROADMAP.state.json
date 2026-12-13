@@ -308,18 +308,22 @@
           "required": true,
           "number": 18,
           "url": "https://github.com/ndx-au/sre-init/issues/18",
-          "state": "open",
-          "state_reason": "reopened",
-          "updated_at": "2026-12-13T15:48:15Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-13T15:58:37Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675207476",
             "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675254580",
-            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675323701"
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675323701",
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675449525",
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675483600"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675207476",
             "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675254580",
-            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675323701"
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675323701",
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675449525",
+            "https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675483600"
           ],
           "flags": []
         },
@@ -328,16 +332,20 @@
           "required": true,
           "number": 19,
           "url": "https://github.com/ndx-au/sre-init/issues/19",
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-13T15:49:44Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-13T15:59:38Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675290404",
-            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675346671"
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675346671",
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675469641",
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675498998"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675290404",
-            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675346671"
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675346671",
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675469641",
+            "https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675498998"
           ],
           "flags": []
         },
@@ -348,14 +356,18 @@
           "url": "https://github.com/ndx-au/sre-init/issues/20",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:49:45Z",
+          "updated_at": "2026-12-13T15:59:39Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675290768",
-            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034"
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675470367",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337"
           ],
           "evidence": [
             "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675290768",
-            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034"
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675470367",
+            "https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337"
           ],
           "flags": []
         }
@@ -432,5 +444,5 @@
       ]
     }
   },
-  "reconciled_at": "2026-12-13T15:55:06+00:00"
+  "reconciled_at": "2026-12-13T15:59:42+00:00"
 }

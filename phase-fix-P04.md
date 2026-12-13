@@ -1,51 +1,46 @@
 # Phase Fix Ledger — P04
 
 - **Phase** P04 — Qualify the full WordPress workflow
-- **Pass** 1
-- **Reviewed UTC** 2026-12-13T15:49:46Z
-- **Reviewed revision** `8833bac052d2dbd3212cb5209304fd130bc1ddf9` (`auto/review04`)
+- **Pass** 2
+- **Reviewed UTC** 2026-12-13T15:59:42Z
+- **Reviewed revision** `729bf464037edc6ab5dd92f24032df35f5208ebb` (`auto/review04b`)
 - **Verdict** NEEDS_FIXES
-- **Summary** 4 open · 0 verified fixed · 0 regressed
+- **Summary** 1 open · 3 verified fixed · 0 regressed
 
 ## Slice audit
 
 | Slice | Issue | GitHub state | Tested rev | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| P04-S01 | #18 | OPEN | 8833bac | FAIL | [Reopened for navigation regression](https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675254580). The trial checker passed. |
-| P04-S02 | #19 | OPEN | 8833bac | FAIL | [Live evidence](https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675346671) |
-| P04-S03 | #20 | OPEN | 8833bac | FAIL | [Independent review](https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675347034) awaits fixes and prerequisite acceptance. |
+| P04-S01 | #18 | CLOSED | 729bf46 | PASS | [Navigation and controls](https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675483600) |
+| P04-S02 | #19 | CLOSED | 729bf46 | PASS | [Two consecutive live trials](https://github.com/ndx-au/sre-init/issues/19#issuecomment-7675498998) |
+| P04-S03 | #20 | OPEN | 729bf46 | FAIL | [Review](https://github.com/ndx-au/sre-init/issues/20#issuecomment-7675499337) awaits P03 acceptance. |
 
 ## Open findings
 
-- [ ] **F01** (Major) — P04-S01 (#18) · `kits/sn.wp-edge/tp/listing.gohtml:7,16`, `kits/sn.wp-preview/tp/listing.gohtml:7,12,26` and sibling templates
-  - **First seen** Pass 1 (8833bac) · **Last checked** Pass 1 (8833bac)
-  - **Defect** The changed relative links lose the kit name on bare kit pages.
-  - **Reproduce** Install Edge and Preview on v0.5.0, seed a published post and page, visit `/kt/sn/wp-edge` and `/kt/sn/wp-preview` without trailing slashes and follow the stylesheet and any post or Home links in the rendered HTML.
-  - **Expected vs observed** CSS and navigation should stay inside the serving kit. Browser URL resolution emitted `/kt/sn/pb/styles.css`, `/kt/sn/post?slug=marker` and `/kt/sn/listing`. These returned HTTP 200 with JSON errors. The bare entry may select different templates across starts. Named pages and trailing-slash entries resolved correctly.
-  - **Required to close** Use the serving kit identity (for example ctx.kit.name as a page variable) for links, including after Preview assets are promoted to Edge. Test bare, trailing-slash and explicit routes with content type and marker checks. Demonstrate rejection of a stripped kit prefix.
 - [ ] **F02** (Blocker) — P04-S03 (#20) · P03 exit
-  - **First seen** Pass 1 (8833bac) · **Last checked** Pass 1 (8833bac)
+  - **First seen** Pass 1 (8833bac) · **Last checked** Pass 2 (729bf46)
   - **Defect** P03 acceptance remains open.
   - **Reproduce** Check [#17](https://github.com/ndx-au/sre-init/issues/17) and [P03 F02](phase-fix-P03.md).
-  - **Expected vs observed** P04 requires an accepted P03. P03 F03 is open and the P02 matrix lacks v0.3.0 evidence.
-  - **Required to close** Resolve upstream gates and independently confirm completion before accepting P04. Leave support unqualified.
-
-- [ ] **F03** (Major) — P04-S01 (#18) · `scripts/check-wp-trial.py:66–77`, `docs/wordpress-trial.md:57–59`
-  - **First and last seen** Pass 1 (8833bac)
-  - **Defect** The checker accepts one successful cron ID even when another worker in the same recovery fails.
-  - **Reproduce** After two reloads, create the interrupted update and deletion. Compare the single ID in the report with every Edge reconciliation trigger in the same window and fetch each result through `GET /ex/{id}`.
-  - **Expected vs observed** [Observed reports](https://github.com/ndx-au/sre-init/issues/18#issuecomment-7675323701) passed despite SQLite contention in the same window. The 15:45 scheduled run reached cursor 18 but one of three executions failed. See [P03 F03](phase-fix-P03.md).
-  - **Required to close** Record all scheduled IDs and match them to successful terminal results, progress and health. Reject a failed sibling and an omitted result through the same gate.
-- [ ] **F04** (Major) — P04-S02 (#19) · `docs/wordpress-trial.md:49–59`
-  - **First and last seen** Pass 1 (8833bac)
-  - **Defect** Scheduled recovery was exercised, but evidence of a clean workflow including restored delivery is incomplete.
-  - **Reproduce** Examine every worker during the live gap scenario. Compare the trial's callback sink, manual initial catch-up and hidden template span with the documented steps.
-  - **Expected vs observed** One or more workers failed during the original scheduled trials. The sink exercised replay while direct callback delivery and restored redelivery were unverified. A hidden marker proved HTML changed but did not demonstrate a visible promotion.
-  - **Required to close** After resolving contention, run two consecutive trials with complete execution records. Promote a visible marker. Use a disposable origin-reachable relay to the documented Edge route `/wh/sn-wp-edge/change` when reachable, confirm delivery, suspend it, restore it and verify repeated delivery preserves receipts and visible state. If blocked, record the exact external dependency and keep #19 open.
+  - **Expected vs observed** P04 requires an accepted P03. P03 fixed the concurrent delivery failure but the prerequisite P02 matrix still lacks Sentinel v0.3.0.
+  - **Required to close** Qualify the minimum build and independently clear P01, P02 and P03 before accepting P04. Leave support unqualified.
 
 ## Verified fixed (awaiting full phase clearance)
 
-None.
+- [x] **F01** — P04-S01 (#18), pass 2 at 729bf46. Both kits and promoted templates retained correct navigation on bare roots, trailing slashes and named page URLs.
+- [x] **F03** — P04-S01 (#18), pass 2 at 729bf46. Every worker in the two live windows matched a successful terminal result at the final cursor. Missing and failed siblings failed the checker.
+- [x] **F04** — P04-S02 (#19), pass 2 at 729bf46. Real publication, visible promotion, interrupted delivery, recovery, restored delivery and duplicate suppression succeeded twice.
+
+## Exit gate & known-bad control log (Pass 2)
+
+| Gate | Passing check | Known-bad control | Expected vs observed failure | Result |
+| --- | --- | --- | --- | --- |
+| Kit validation | Clean archive on v0.5.0 and g180f7ba, each 55 baseline and 153 WordPress cases. Catalog, PHP delivery and parity passed. | Failed and zero-ID inserts | Both suppressed delivery. | PASS |
+| Vault | Both active harnesses passed. | Fresh v0.5.0 Edge without passphrase | Checker required initialization, chained write marker absent. | PASS |
+| Navigation | Both kits before promotion and 26 links after promotion resolved correctly. | Remove kit prefixes from promoted copy. | Bare stylesheet and HTML destinations returned JSON errors, detected. | PASS |
+| Evidence | Two-run fixture and redacted live pair accepted. | Thirteen fixture mutations, example source, missing and failed worker on live pair. | Each rejected for intended reason. | PASS |
+| Scheduled recovery | Accelerated v0.5.0 runs at 15:58 and 15:59 UTC, 54 to 58 to 62. All 18 and 19 workers respectively succeeded. | Withhold recovery after deletion at 62 with cursor 60. | Missing recovery failed. No double processing across workers. | PASS |
+| Delivery and visibility | Each live cycle delivered two callbacks, promoted a visible marker and skipped three restored duplicate callbacks. | Serve a retained title after deletion. | Stale rendering rejected and correct template restored. | PASS |
+| Predecessor | [#17](https://github.com/ndx-au/sre-init/issues/17) must be complete. | Check open prerequisites. | Open P03 blocks acceptance. | FAIL |
 
 ## Exit gate & known-bad control log (Pass 1)
 
