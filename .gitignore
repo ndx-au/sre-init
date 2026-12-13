@@ -1,2 +1,5 @@
 # Local maintainer notes (NDX monorepo paths, release flow) — never commit
 LOCAL.md
+
+# Local Python tooling
+__pycache__/
