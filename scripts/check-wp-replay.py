@@ -2,8 +2,9 @@
 """Exercise an installed Edge kit through the HTTP API in disposable projects."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import shutil
 import socket
 import subprocess
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Barrier, Thread
 import time
 from urllib.parse import parse_qs, urlparse
 from urllib.request import Request, build_opener, ProxyHandler
@@ -46,6 +47,7 @@ function main(params)
     sn.db.exec("DROP TRIGGER IF EXISTS interrupt")
   end
   return {
+    receipts = sn.db.query("SELECT seq FROM wp_processed_events ORDER BY seq"),
     writes = sn.db.query("SELECT id FROM writes ORDER BY rowid"),
     post = sn.md.wp_repo.get_content(1),
     media = sn.md.wp_repo.get_media(2),
@@ -71,8 +73,15 @@ class Feed(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         status = 200
-        if url.path == "/wp-json/sn-wp/v1/events":
+        if url.path == "/snapshot":
+            # The known-bad writer pauses all readers on the same stale snapshot.
+            self.server.snapshot.wait(timeout=15)
+            data = {}
+        elif url.path == "/wp-json/sn-wp/v1/events":
             cursor = int(parse_qs(url.query)["since_seq"][0])
+            if cursor == 3 and getattr(self.server, "overlap", None):
+                # All workers have fetched the missing post and are looking for its deletion.
+                self.server.overlap.wait(timeout=15)
             data = {"events": self.server.events, "has_more": False}
             if self.server.fault in ("missing", "unavailable"):
                 pending = [e for e in self.server.events if e["seq"] > cursor]
@@ -171,6 +180,31 @@ def deleted_update(feed, run):
     return health
 
 
+def overlapping_delete(feed, run):
+    feed.events, feed.fault = EVENTS[:2], None
+    check(run("reconcile")["last_seq"] == 2, "initial content missing")
+    feed.events = [event(3, "post_updated", "post", 1), event(4, "post_deleted", "post", 1)]
+    feed.fault = "missing"
+    feed.overlap = Barrier(3, action=lambda: setattr(feed, "overlap", None))
+    feed.snapshot = Barrier(3)
+    try:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            executions = [pool.submit(run, "reconcile") for _ in range(3)]
+            results = [worker.result() for worker in executions]
+    finally:
+        feed.overlap = None
+    check(all(r["last_seq"] == 4 for r in results), "competing execution stalled")
+    check(sum(r["processed"] for r in results) == 2, "unexpected processing count")
+    health = run("sync_health")["sync"]
+    check(health["last_ack_seq"] == 4 and health["failed_seq"] == health["retries"] == 0,
+          "recovered cursor masks a competing failure")
+    state = run("observe")
+    check([r["seq"] for r in state["receipts"]] == [1, 2, 3, 4], "receipt gap")
+    check(state["post"]["status"] == "deleted" and [r["id"] for r in state["writes"]] == [1, 2, 1],
+          "incorrect effective writes in concurrent replay")
+    print("Three overlapping executions succeeded, two events processed once, cursor 4, one delete")
+
+
 def trial(binary, feed, fault, control=None):
     with TemporaryDirectory(prefix="edge-replay-") as tmp:
         project = Path(tmp)
@@ -186,7 +220,12 @@ def trial(binary, feed, fault, control=None):
         # Manual API invocations only. Avoid a clock-driven run during the fault.
         substitute(replay, "if cron then", "if false then")
         (kit / "fl/observe.lua").write_text(OBSERVE)
-        if control == "skip":
+        if control == "stale-read":
+            substitute(module, 'sn.db.exec("UPDATE wp_processed_events SET seq = seq WHERE 0")', "")
+            substitute(module, "if received(key, seq) then return end",
+                       "if received(key, seq) then return end\n"
+                       f'      if seq == 3 then sn.http.get("http://127.0.0.1:{feed.server_port}/snapshot") end')
+        elif control == "skip":
             substitute(replay, 'repo.set_checkpoint("reconcile_failed_seq", tostring(cursor + 1))',
                        'repo.set_checkpoint("reconcile_failed_seq", tostring(cursor + 1))\n'
                        '    repo.set_checkpoint("last_ack_seq", tostring(cursor + 1))')
@@ -204,6 +243,8 @@ def trial(binary, feed, fault, control=None):
                 value = f"http://127.0.0.1:{feed.server_port}" if name == "wp_central_origin" else secrets.token_hex(8)
                 check(api("/sc", {"name": name, "value": value}).get("ok"), "vault setup failed")
             run("observe", **({"interrupt": True} if fault == "interrupt" else {}))
+            if fault == "overlap":
+                return overlapping_delete(feed, run)
             if fault == "deleted":
                 health = deleted_update(feed, run)
             else:
@@ -271,12 +312,13 @@ def main():
     binary = shutil.which(args.sentinel)
     if not binary:
         parser.error("Sentinel binary not found")
-    with HTTPServer(("127.0.0.1", 0), Feed) as feed:
+    with ThreadingHTTPServer(("127.0.0.1", 0), Feed) as feed:
         Thread(target=feed.serve_forever, daemon=True).start()
-        for fault in ("deleted", "entity", "page", "interrupt"):
+        for fault in ("overlap", "deleted", "entity", "page", "interrupt"):
             trial(binary, feed, fault)
         if args.controls:
-            for fault, mutation, reason in (("entity", "skip", "wrong failed state"),
+            for fault, mutation, reason in (("overlap", "stale-read", "database is locked"),
+                                             ("entity", "skip", "wrong failed state"),
                                              ("page", "success", "expected failure, got SUCCESS"),
                                              ("interrupt", "duplicate", "incorrect effective writes"),
                                              ("deleted", "blind-404", "expected failure, got SUCCESS"),
