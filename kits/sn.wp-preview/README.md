@@ -8,6 +8,17 @@ This kit runs alongside `sn.wp-central` on the central harness and provides two 
 
 2. **Template source of truth** -- the canonical Go templates, page definitions, and static assets for the public rendering surface live here. Once validated, they are promoted to the dispatch folder at `_data/wp-edge-kit/` for edge node consumption.
 
+## Compatibility Matrix
+
+| Surface | Required capability |
+| --- | --- |
+| Harness | Sentinel with Lua flows, kit modules, ctx.secret and ctx.log |
+| Content | WordPress REST API, sn.http, sn.json and sn.time |
+| Storage | SQLite via sn.db with ordered table bindings and transactions |
+| Preview | Live draft access and manual dispatch of tp, pb and pg assets |
+
+Run repository tests in a fresh disposable project. They insert sample records and expect an empty store. Live WordPress qualification remains pending.
+
 ## Kit Structure
 
 ```

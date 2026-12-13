@@ -31,3 +31,7 @@ Hydrates the local content database from the WordPress REST API managed by sn.wp
 - WordPress REST API returns max 100 items per page
 - Draft content is NOT synced — only `status=publish`
 - The `_embedded` parameter must be included in fetch requests to get author names and featured media URLs in a single round trip
+
+The standalone suite calls `wp_full_sync`, an alias for this flow’s `main` during test discovery.
+All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.
+Load absent kit modules through the runtime module loader before use.

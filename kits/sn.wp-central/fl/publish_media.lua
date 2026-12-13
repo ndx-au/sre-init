@@ -160,7 +160,7 @@ function failed(err)
   error(err)
 end
 
-return {
+local media = {
   setup = setup,
   main = main,
   cleanup = cleanup,
@@ -170,3 +170,7 @@ return {
   _build_object_key = build_object_key,
   _content_hash = content_hash,
 }
+
+-- Test discovery evaluates sibling flows before their test files.
+if sn.test then wp_publish_media = media end
+return media

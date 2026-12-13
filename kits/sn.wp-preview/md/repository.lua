@@ -107,7 +107,7 @@ end
 -- Upsert content with idempotency via content_hash.
 -- Returns {changed=bool, action="inserted"|"updated"|"skipped"}
 function sn.md.wp_repo.upsert_content(row)
-  local existing = sn.db.query_one("SELECT id, content_hash FROM wp_content WHERE id = ?", row.id)
+  local existing = sn.db.query_one("SELECT id, content_hash FROM wp_content WHERE id = ?", {row.id})
 
   if existing then
     if existing.content_hash == row.content_hash then
@@ -122,16 +122,16 @@ function sn.md.wp_repo.upsert_content(row)
         parent_id = ?, menu_order = ?, meta_json = ?, content_hash = ?,
         synced_at = ?
       WHERE id = ?
-    ]],
+    ]], {
       row.post_type, row.slug, row.title, row.content, row.excerpt,
-      row.status, row.author_id or 0, row.author_name or "",
+      row.status or "publish", row.author_id or 0, row.author_name or "",
       row.date_gmt, row.modified_gmt,
       row.featured_media_id or 0, row.featured_media_url or "",
       row.parent_id or 0, row.menu_order or 0,
       row.meta_json or "{}", row.content_hash,
       sn.time.now(),
       row.id
-    )
+    })
     return { changed = true, action = "updated" }
   end
 
@@ -142,7 +142,7 @@ function sn.md.wp_repo.upsert_content(row)
       featured_media_id, featured_media_url, parent_id, menu_order,
       meta_json, content_hash, synced_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  ]],
+  ]], {
     row.id, row.post_type, row.slug, row.title, row.content, row.excerpt,
     row.status or "publish", row.author_id or 0, row.author_name or "",
     row.date_gmt, row.modified_gmt,
@@ -150,13 +150,13 @@ function sn.md.wp_repo.upsert_content(row)
     row.parent_id or 0, row.menu_order or 0,
     row.meta_json or "{}", row.content_hash,
     sn.time.now()
-  )
+  })
   return { changed = true, action = "inserted" }
 end
 
 -- Upsert taxonomy term.
 function sn.md.wp_repo.upsert_taxonomy(row)
-  local existing = sn.db.query_one("SELECT id FROM wp_taxonomy WHERE id = ?", row.id)
+  local existing = sn.db.query_one("SELECT id FROM wp_taxonomy WHERE id = ?", {row.id})
 
   if existing then
     sn.db.exec([[
@@ -164,25 +164,25 @@ function sn.md.wp_repo.upsert_taxonomy(row)
         taxonomy = ?, slug = ?, name = ?, description = ?,
         parent_id = ?, count = ?, synced_at = ?
       WHERE id = ?
-    ]],
+    ]], {
       row.taxonomy, row.slug, row.name, row.description or "",
       row.parent_id or 0, row.count or 0, sn.time.now(),
       row.id
-    )
+    })
   else
     sn.db.exec([[
       INSERT INTO wp_taxonomy (id, taxonomy, slug, name, description, parent_id, count, synced_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ]],
+    ]], {
       row.id, row.taxonomy, row.slug, row.name, row.description or "",
       row.parent_id or 0, row.count or 0, sn.time.now()
-    )
+    })
   end
 end
 
 -- Upsert media attachment.
 function sn.md.wp_repo.upsert_media(row)
-  local existing = sn.db.query_one("SELECT id FROM wp_media WHERE id = ?", row.id)
+  local existing = sn.db.query_one("SELECT id FROM wp_media WHERE id = ?", {row.id})
 
   if existing then
     sn.db.exec([[
@@ -190,33 +190,31 @@ function sn.md.wp_repo.upsert_media(row)
         slug = ?, title = ?, alt_text = ?, caption = ?, mime_type = ?,
         source_url = ?, public_url = ?, width = ?, height = ?, synced_at = ?
       WHERE id = ?
-    ]],
+    ]], {
       row.slug or "", row.title or "", row.alt_text or "", row.caption or "",
       row.mime_type or "", row.source_url or "", row.public_url or "",
       row.width or 0, row.height or 0, sn.time.now(),
       row.id
-    )
+    })
   else
     sn.db.exec([[
       INSERT INTO wp_media (id, slug, title, alt_text, caption, mime_type, source_url, public_url, width, height, synced_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ]],
+    ]], {
       row.id, row.slug or "", row.title or "", row.alt_text or "",
       row.caption or "", row.mime_type or "", row.source_url or "",
       row.public_url or "", row.width or 0, row.height or 0, sn.time.now()
-    )
+    })
   end
 end
 
 -- Replace all taxonomy links for a content_id.
 function sn.md.wp_repo.set_content_taxonomies(content_id, taxonomy_entries)
   sn.db.transaction(function()
-    sn.db.exec("DELETE FROM wp_content_taxonomy WHERE content_id = ?", content_id)
+    sn.db.exec("DELETE FROM wp_content_taxonomy WHERE content_id = ?", {content_id})
     for _, entry in ipairs(taxonomy_entries) do
       sn.db.exec(
-        "INSERT INTO wp_content_taxonomy (content_id, taxonomy_id, taxonomy) VALUES (?, ?, ?)",
-        content_id, entry.id, entry.taxonomy
-      )
+        "INSERT INTO wp_content_taxonomy (content_id, taxonomy_id, taxonomy) VALUES (?, ?, ?)", {content_id, entry.id, entry.taxonomy})
     end
   end)
 end
@@ -224,22 +222,18 @@ end
 -- Record a slug change for redirect history.
 function sn.md.wp_repo.record_slug_change(content_id, old_slug, new_slug)
   sn.db.exec(
-    "INSERT INTO wp_slug_history (content_id, old_slug, new_slug, changed_at) VALUES (?, ?, ?, ?)",
-    content_id, old_slug, new_slug, sn.time.now()
-  )
+    "INSERT INTO wp_slug_history (content_id, old_slug, new_slug, changed_at) VALUES (?, ?, ?, ?)", {content_id, old_slug, new_slug, sn.time.now()})
 end
 
 -- Soft-delete content by setting status to 'deleted'.
 function sn.md.wp_repo.delete_content(content_id)
   sn.db.exec(
-    "UPDATE wp_content SET status = 'deleted', synced_at = ? WHERE id = ?",
-    sn.time.now(), content_id
-  )
+    "UPDATE wp_content SET status = 'deleted', synced_at = ? WHERE id = ?", {sn.time.now(), content_id})
 end
 
 -- Get sync checkpoint value by key.
 function sn.md.wp_repo.get_checkpoint(key)
-  local row = sn.db.query_one("SELECT value FROM wp_sync_checkpoint WHERE key = ?", key)
+  local row = sn.db.query_one("SELECT value FROM wp_sync_checkpoint WHERE key = ?", {key})
   if row then
     return row.value
   end
@@ -252,7 +246,7 @@ function sn.md.wp_repo.set_checkpoint(key, value)
     INSERT INTO wp_sync_checkpoint (key, value, updated_at)
     VALUES (?, ?, ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-  ]], key, value, sn.time.now())
+  ]], {key, value, sn.time.now()})
 end
 
 -- Record a processed event for deduplication.
@@ -260,26 +254,24 @@ function sn.md.wp_repo.mark_event_processed(event_id, seq)
   sn.db.exec([[
     INSERT OR IGNORE INTO wp_processed_events (event_id, seq, processed_at)
     VALUES (?, ?, ?)
-  ]], event_id, seq or 0, sn.time.now())
+  ]], {event_id, seq or 0, sn.time.now()})
 end
 
 -- Check if an event has already been processed.
 function sn.md.wp_repo.is_event_processed(event_id)
-  local row = sn.db.query_one("SELECT event_id FROM wp_processed_events WHERE event_id = ?", event_id)
+  local row = sn.db.query_one("SELECT event_id FROM wp_processed_events WHERE event_id = ?", {event_id})
   return row ~= nil
 end
 
 -- Get a single content item by WordPress ID.
 function sn.md.wp_repo.get_content(id)
-  return sn.db.query_one("SELECT * FROM wp_content WHERE id = ?", id)
+  return sn.db.query_one("SELECT * FROM wp_content WHERE id = ?", {id})
 end
 
 -- Get content by post_type and slug.
 function sn.md.wp_repo.get_content_by_slug(post_type, slug)
   return sn.db.query_one(
-    "SELECT * FROM wp_content WHERE post_type = ? AND slug = ?",
-    post_type, slug
-  )
+    "SELECT * FROM wp_content WHERE post_type = ? AND slug = ?", {post_type, slug})
 end
 
 -- List content with optional filters.
@@ -291,27 +283,23 @@ function sn.md.wp_repo.list_content(post_type, opts)
   local offset = opts.offset or 0
 
   return sn.db.query(
-    "SELECT * FROM wp_content WHERE post_type = ? AND status = ? ORDER BY date_gmt DESC LIMIT ? OFFSET ?",
-    post_type, status, limit, offset
-  )
+    "SELECT * FROM wp_content WHERE post_type = ? AND status = ? ORDER BY date_gmt DESC LIMIT ? OFFSET ?", {post_type, status, limit, offset})
 end
 
 -- Get a single taxonomy term by ID.
 function sn.md.wp_repo.get_taxonomy(id)
-  return sn.db.query_one("SELECT * FROM wp_taxonomy WHERE id = ?", id)
+  return sn.db.query_one("SELECT * FROM wp_taxonomy WHERE id = ?", {id})
 end
 
 -- List all taxonomy terms of a given type.
 function sn.md.wp_repo.list_taxonomies(taxonomy_type)
   return sn.db.query(
-    "SELECT * FROM wp_taxonomy WHERE taxonomy = ? ORDER BY name",
-    taxonomy_type
-  )
+    "SELECT * FROM wp_taxonomy WHERE taxonomy = ? ORDER BY name", {taxonomy_type})
 end
 
 -- Get a single media item by ID.
 function sn.md.wp_repo.get_media(id)
-  return sn.db.query_one("SELECT * FROM wp_media WHERE id = ?", id)
+  return sn.db.query_one("SELECT * FROM wp_media WHERE id = ?", {id})
 end
 
 -- Get all taxonomy entries linked to a content item.
@@ -321,15 +309,13 @@ function sn.md.wp_repo.get_content_taxonomies(content_id)
     INNER JOIN wp_content_taxonomy ct ON ct.taxonomy_id = t.id
     WHERE ct.content_id = ?
     ORDER BY t.taxonomy, t.name
-  ]], content_id)
+  ]], {content_id})
 end
 
 -- Count content items by type and status.
 function sn.md.wp_repo.content_count(post_type, status)
   local row = sn.db.query_one(
-    "SELECT COUNT(*) as cnt FROM wp_content WHERE post_type = ? AND status = ?",
-    post_type, status or "publish"
-  )
+    "SELECT COUNT(*) as cnt FROM wp_content WHERE post_type = ? AND status = ?", {post_type, status or "publish"})
   if row then
     return row.cnt
   end

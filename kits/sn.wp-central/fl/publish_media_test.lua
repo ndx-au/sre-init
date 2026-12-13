@@ -1,31 +1,5 @@
--- Tests for publish_media.lua
-
-local mod
-
-function before_each()
-  -- Mock sn globals
-  sn.crypto = {
-    hmac_sha256 = function(key, data)
-      -- Deterministic mock: return a fixed hash based on input length
-      return "hash_" .. tostring(#data) .. "_" .. key
-    end,
-  }
-  sn.st = {
-    put = function() return {created = true, existed = false} end,
-    resolve = function(_, key) return "https://cdn.example.com/" .. key end,
-    head = function() return nil end,
-  }
-  sn.http = {
-    get = function()
-      return {status = 200, body = "fake-image-bytes"}
-    end,
-  }
-  ctx = ctx or {}
-  ctx.secret = function() return "" end
-  ctx.log = function() end
-
-  mod = require("fl/publish_media")
-end
+-- Use the table exported by the harness-loaded flow.
+local mod = wp_publish_media
 
 -- ---------------------------------------------------------------------------
 -- file_extension
@@ -109,11 +83,13 @@ end
 function test_content_hash_calls_hmac()
   -- Verify it uses the fixed HMAC key
   local called_key = nil
+  local original = sn.crypto.hmac_sha256
   sn.crypto.hmac_sha256 = function(key, data)
     called_key = key
     return "mock_hash"
   end
   local h = mod._content_hash("test data")
+  sn.crypto.hmac_sha256 = original
   sn.test.eq(called_key, "sn-wp-media-hash")
   sn.test.eq(h, "mock_hash")
 end

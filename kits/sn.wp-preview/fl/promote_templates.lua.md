@@ -24,3 +24,6 @@ Copies renderable assets (tp/, pb/, pg/) from the sn.wp-preview kit to the dispa
 ## Recent Changes
 
 - 2026-03-16: Created as placeholder with manual instructions
+
+The standalone suite calls `wp_promote_templates`, an alias for this flow’s `main` during test discovery.
+All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.

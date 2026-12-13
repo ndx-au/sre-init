@@ -1,3 +1,16 @@
+-- The harness runner can share one store across kits. Shadow production
+-- tables with connection-local fixtures for this test module.
+function before_each()
+  local exec = sn.db.exec
+  sn.db.exec = function(sql, ...)
+    local fixture_sql = sql:gsub("CREATE TABLE IF NOT EXISTS", "CREATE TEMP TABLE IF NOT EXISTS")
+    return exec(fixture_sql, ...)
+  end
+  local ok, err = pcall(sn.md.wp_repo.bootstrap)
+  sn.db.exec = exec
+  if not ok then error(err) end
+end
+
 function test_bootstrap_creates_tables()
   sn.md.wp_repo.bootstrap()
 
@@ -163,4 +176,22 @@ function test_event_dedupe()
   -- Marking again should not error (INSERT OR IGNORE)
   sn.md.wp_repo.mark_event_processed("evt-001", 1)
   sn.test.eq(sn.md.wp_repo.is_event_processed("evt-001"), true)
+end
+
+function test_taxonomy_and_media_roundtrip()
+  local repo = sn.md.wp_repo
+  repo.bootstrap()
+  local tag = {id = 123, taxonomy = "post_tag", name = "News", slug = "news"}
+  repo.upsert_taxonomy(tag)
+  tag.name = "Latest"
+  repo.upsert_taxonomy(tag)
+  sn.test.eq(repo.get_taxonomy(123).name, "Latest")
+  sn.test.eq(#repo.list_taxonomies("post_tag"), 1)
+  repo.set_content_taxonomies(456, {tag})
+  sn.test.eq(repo.get_content_taxonomies(456)[1].name, "Latest")
+  repo.set_content_taxonomies(456, {})
+  sn.test.eq(#repo.get_content_taxonomies(456), 0)
+  repo.upsert_media({id = 789, title = "Original"})
+  repo.upsert_media({id = 789, title = "Edited"})
+  sn.test.eq(repo.get_media(789).title, "Edited")
 end

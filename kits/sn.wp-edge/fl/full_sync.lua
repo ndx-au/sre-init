@@ -12,13 +12,13 @@ local function ensure_modules()
     error("sn.md namespace not available")
   end
   if not sn.md.wp_client then
-    error("sn.md.wp_client module not loaded — require wordpress_client.lua")
+    require("md/wordpress_client")
   end
   if not sn.md.wp_normalize then
-    error("sn.md.wp_normalize module not loaded — require normalize.lua")
+    require("md/normalize")
   end
   if not sn.md.wp_repo then
-    error("sn.md.wp_repo module not loaded — require repository.lua")
+    require("md/repository")
   end
 end
 
@@ -150,6 +150,8 @@ local function sync_content(client, post_type, fetch_fn)
   return total, changed
 end
 
+function setup() end
+
 function main(params)
   ensure_modules()
 
@@ -200,3 +202,12 @@ function main(params)
     pages = {total = page_total, changed = page_changed},
   }
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_full_sync = main end

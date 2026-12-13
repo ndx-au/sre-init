@@ -5,9 +5,12 @@
 -- This flow verifies the signature, deduplicates, fetches fresh content,
 -- updates local state, and invalidates affected caches.
 
-triggers = {
-  webhook("/sn-wp-edge/change"),
-}
+-- The standalone test loader has no trigger constructors.
+if webhook then
+  triggers = {
+    webhook("/sn-wp-edge/change"),
+  }
+end
 
 -- ---------------------------------------------------------------------------
 -- Helpers
@@ -18,13 +21,13 @@ local function ensure_modules()
     error("sn.md namespace not available")
   end
   if not sn.md.wp_client then
-    error("sn.md.wp_client module not loaded — require wordpress_client.lua")
+    require("md/wordpress_client")
   end
   if not sn.md.wp_normalize then
-    error("sn.md.wp_normalize module not loaded — require normalize.lua")
+    require("md/normalize")
   end
   if not sn.md.wp_repo then
-    error("sn.md.wp_repo module not loaded — require repository.lua")
+    require("md/repository")
   end
 end
 
@@ -115,7 +118,7 @@ local function process_event(event)
     -- Set status to trash locally without fetching
     sn.db.exec(
       "UPDATE wp_content SET status = 'trash', synced_at = ? WHERE id = ?",
-      sn.time.now(), entity_id
+      {sn.time.now(), entity_id}
     )
     return {changed = true, action = "trashed"}
 
@@ -185,6 +188,8 @@ end
 -- Main
 -- ---------------------------------------------------------------------------
 
+function setup() end
+
 function main(params)
   ensure_modules()
 
@@ -235,3 +240,12 @@ function main(params)
 
   return {ok = true, action = result.action, event_id = event.event_id}
 end
+
+function cleanup() end
+
+function failed(err)
+  error(err)
+end
+
+-- Test discovery loads every sibling flow into the same Lua state.
+if sn.test then wp_webhook_ingest = main end

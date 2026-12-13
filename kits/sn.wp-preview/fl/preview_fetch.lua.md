@@ -29,3 +29,7 @@ Serves the preview endpoint. When a WordPress editor clicks Preview, this flow f
 - Draft/autosave fetch requires `edit_posts` capability on the WordPress side
 - The WordPress application password must belong to a user with editor or admin role
 - Post ID comes from query params (`?p={id}`) passed through the page definition
+
+The standalone suite calls `wp_preview_fetch`, an alias for this flow’s `main` during test discovery.
+All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.
+Load absent kit modules through the runtime module loader before use.
