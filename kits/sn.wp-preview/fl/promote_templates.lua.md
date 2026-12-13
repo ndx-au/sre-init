@@ -27,3 +27,5 @@ Copies renderable assets (tp/, pb/, pg/) from the sn.wp-preview kit to the dispa
 
 The standalone suite calls `wp_promote_templates`, an alias for this flow’s `main` during test discovery.
 All four lifecycle hooks are present. Setup and cleanup are empty and failed propagates runtime errors.
+
+Copy directory contents with `cp -R source/.` into each dispatch directory to avoid nesting assets on repeat promotion. Stop on a failed copy.

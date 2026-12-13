@@ -5,9 +5,9 @@
 -- Edge nodes sync from this folder via rsync/SSH.
 --
 -- This is a convenience flow. The same operation can be done manually:
---   cp -r sn.wp-preview/tp/ _data/wp-edge-kit/tp/
---   cp -r sn.wp-preview/pb/ _data/wp-edge-kit/pb/
---   cp -r sn.wp-preview/pg/ _data/wp-edge-kit/pg/
+--   cp -R sn.wp-preview/tp/. _data/wp-edge-kit/tp/
+--   cp -R sn.wp-preview/pb/. _data/wp-edge-kit/pb/
+--   cp -R sn.wp-preview/pg/. _data/wp-edge-kit/pg/
 
 function setup() end
 
@@ -28,7 +28,7 @@ function main(params)
     source = source_kit,
     destination = dispatch,
     dirs = dirs,
-    instructions = "Run manually: for d in tp pb pg; do cp -r " .. source_kit .. "/$d/ " .. dispatch .. "/$d/; done",
+    instructions = "Run manually: for d in tp pb pg; do mkdir -p " .. dispatch .. "/$d && cp -R " .. source_kit .. "/$d/. " .. dispatch .. "/$d/ || exit 1; done",
     note = "Automated file copy will be available when sn.fs API is added to the runtime.",
   }
 end

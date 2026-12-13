@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ if .post }}{{ .post.title }}{{ else }}Post Not Found{{ end }}</title>
-    <link rel="stylesheet" href="/kt/sn/wp-preview/pb/styles.css">
+    <link rel="stylesheet" href="pb/styles.css">
 </head>
 <body>
     <header class="sn-site-header">
         <nav>
-            <a href="/kt/sn/wp-preview/pg/listing" class="sn-home-link">Home</a>
+            <a href="listing" class="sn-home-link">Home</a>
         </nav>
     </header>
     <main class="sn-content">
@@ -35,7 +35,7 @@
         <div class="sn-not-found">
             <h1>Post Not Found</h1>
             <p>The requested post could not be found.</p>
-            <a href="/kt/sn/wp-preview/pg/listing">Back to posts</a>
+            <a href="listing">Back to posts</a>
         </div>
         {{ end }}
     </main>
