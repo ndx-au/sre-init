@@ -133,6 +133,11 @@ function sn.md.wp_client.new(opts)
     return api_get(self, "/wp-json/wp/v2/pages/" .. tostring(id))
   end
 
+  function self:fetch_term(id, tag)
+    local collection = tag and "tags" or "categories"
+    return api_get(self, "/wp-json/wp/v2/" .. collection .. "/" .. tostring(id))
+  end
+
   function self:fetch_media_item(id)
     return api_get(self, "/wp-json/wp/v2/media/" .. tostring(id))
   end

@@ -316,7 +316,7 @@
           "url": "https://github.com/ndx-au/sre-init/issues/13",
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-13T15:24:38Z",
+          "updated_at": "2026-12-13T15:24:47Z",
           "comments": [
             "https://github.com/ndx-au/sre-init/issues/13#issuecomment-7674868181",
             "https://github.com/ndx-au/sre-init/issues/13#issuecomment-7674959281"
@@ -348,5 +348,5 @@
       ]
     }
   },
-  "reconciled_at": "2026-12-13T15:24:49+00:00"
+  "reconciled_at": "2026-12-13T15:26:16+00:00"
 }

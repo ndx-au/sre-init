@@ -36,6 +36,7 @@ sn.wp-edge/
     status.lua.md
     status_test.lua
   md/
+    events.lua                     # Ordered event application and acknowledgement
     repository.lua                 # Local SQLite content store (CRUD, schema)
     repository.lua.md
     repository_test.lua
@@ -104,13 +105,15 @@ Receives HMAC-signed content change notifications from the WordPress mu-plugin. 
 
 **Trigger**: Cron (`*/15 * * * *`)
 
-Polls the mu-plugin event replay endpoint (`/wp-json/sn-wp/v1/events?since_seq=N`) to catch any content changes missed by webhooks. Uses the same deduplication and processing logic as `webhook_ingest`. Updates the `last_ack_seq` checkpoint cursor after each page of events.
+Polls the mu-plugin event replay endpoint (`/wp-json/sn-wp/v1/events?since_seq=N`) to catch any content changes missed by webhooks. Uses the same deduplication and processing logic as `webhook_ingest`. Each event needs a stable ID and contiguous positive sequence. The kit commits the content change and receipt together before advancing `last_ack_seq`. If interrupted, a retry advances the cursor without repeating a committed change. Webhooks that arrive ahead of missing work defer to ordered replay.
+
+A failed page, failed fetch, gap or unknown event stops replay at the last good cursor. Check the origin feed and fix the earliest failing event before retrying. The kit retains post tombstones, removes local media records and removes deleted terms with their relationships. It never deletes origin files.
 
 ### sync_health
 
-**Trigger**: Manual (`POST /fl/sn-wp-edge:sync-health/run`)
+**Trigger**: Manual (`POST /fl/sn-wp-edge:sync_health/run`)
 
-Read-only operator flow that reports replica health: last full sync timestamp, last reconcile timestamp, last acknowledged event sequence, content counts by type and status, and an overall `healthy` flag. Returns `healthy: true` when at least one full sync has completed.
+Read-only operator flow that reports replica health: last full sync timestamp, last reconcile timestamp, last acknowledged event sequence, content counts by type and status, and an overall `healthy` flag. A completed full sync and no unresolved replay failure are required for `healthy: true`. Compare `sync.last_reconcile` (attempt) and `sync.last_reconcile_success` (completion). The `failed_seq` and `retries` fields identify the next blocked sequence and consecutive failed runs. Both reset to zero on a successful replay.
 
 ### status
 
@@ -182,7 +185,7 @@ For automated sync, configure `wp_edge_rsync_ssh_key` and set up rsync/SSH to pu
 
 5. **Verify** the edge is healthy:
    ```bash
-   curl -X POST http://127.0.0.1:8080/fl/sn-wp-edge:sync-health/run
+   curl -X POST http://127.0.0.1:8080/fl/sn-wp-edge:sync_health/run
    ```
 
 The reconcile flow runs automatically on a 15-minute cron. Webhook ingestion activates as soon as the central mu-plugin begins delivering events to the registered callback URL.

@@ -107,10 +107,10 @@ end
 -- Upsert content with idempotency via content_hash.
 -- Returns {changed=bool, action="inserted"|"updated"|"skipped"}
 function sn.md.wp_repo.upsert_content(row)
-  local existing = sn.db.query_one("SELECT id, content_hash FROM wp_content WHERE id = ?", {row.id})
+  local existing = sn.db.query_one("SELECT id, status, content_hash FROM wp_content WHERE id = ?", {row.id})
 
   if existing then
-    if existing.content_hash == row.content_hash then
+    if existing.content_hash == row.content_hash and existing.status == (row.status or "publish") then
       return { changed = false, action = "skipped" }
     end
 
@@ -211,12 +211,17 @@ end
 -- Replace all taxonomy links for a content_id.
 function sn.md.wp_repo.set_content_taxonomies(content_id, taxonomy_entries)
   sn.db.transaction(function()
-    sn.db.exec("DELETE FROM wp_content_taxonomy WHERE content_id = ?", {content_id})
-    for _, entry in ipairs(taxonomy_entries) do
-      sn.db.exec(
-        "INSERT INTO wp_content_taxonomy (content_id, taxonomy_id, taxonomy) VALUES (?, ?, ?)", {content_id, entry.id, entry.taxonomy})
-    end
+    sn.md.wp_repo.replace_content_taxonomies(content_id, taxonomy_entries)
   end)
+end
+
+-- For callers that already own a transaction.
+function sn.md.wp_repo.replace_content_taxonomies(content_id, taxonomy_entries)
+  sn.db.exec("DELETE FROM wp_content_taxonomy WHERE content_id = ?", {content_id})
+  for _, entry in ipairs(taxonomy_entries) do
+    sn.db.exec(
+      "INSERT INTO wp_content_taxonomy (content_id, taxonomy_id, taxonomy) VALUES (?, ?, ?)", {content_id, entry.id, entry.taxonomy})
+  end
 end
 
 -- Record a slug change for redirect history.

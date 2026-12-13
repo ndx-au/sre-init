@@ -58,3 +58,5 @@ The response includes a `source` field indicating which strategy succeeded.
 - Query params are sorted alphabetically for deterministic URL construction
 - All errors return `ok=false` with an `err` string -- callers should always check `ok` first
 - The `context=edit` fallback in `fetch_preview` requires the authenticated user to have `edit_posts` capability
+
+fetch_term(id, tag) retrieves a single authenticated tag when tag is true, or a category otherwise.
