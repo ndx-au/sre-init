@@ -2,7 +2,7 @@
 
 Plan revision 1 · 2026-12-14 · Based on the [overhaul audit](docs/overhaul-audit.md) at `733980e`.
 
-**Next step** — Compose P00 workslices. No phase has started. The [README](README.md) defines product intent in the absence of a separate PRD. The [manifest](manifest.yaml) defines bundle membership. Fix numbers below refer to the [prioritized findings](docs/overhaul-audit.md#required-fixes-prioritized).
+**Delivery** — See the issue mappings in each phase and [live issue snapshot](ROADMAP.state.json). The [README](README.md) defines product intent in the absence of a separate PRD. The [manifest](manifest.yaml) defines bundle membership. Fix numbers below refer to the [prioritized findings](docs/overhaul-audit.md#required-fixes-prioritized).
 
 ## Milestones
 
@@ -30,6 +30,12 @@ Document the explicit offline bundle flag, empty scaffold behavior, telemetry st
 
 - **Exit** — Follow the documented commands from empty directories. The bare scaffold contains zero kits. Core and examples each contain exactly their five declared kits and pass `sentinel sre validate -p .` with zero errors and warnings. Confirm installed skill paths and manual links resolve. Reconcile all 18 kit directories against 13 bundled and five manual entries with no omissions or duplicates.
 - **Known-bad controls** — Omit the core selector, swap one kit for another without changing the count, break a generated reference and duplicate a manifest entry. Each corresponding check must reject its fixture even if validation exits zero.
+
+| Slice | Outcome | Requires |
+|---|---|---|
+| [P00-S01](https://github.com/ndx-au/sre-init/issues/1) | Document offline installs and check generated guidance | None |
+| [P00-S02](https://github.com/ndx-au/sre-init/issues/2) | Check exact kit membership and clean local validation | None |
+| [P00-S03](https://github.com/ndx-au/sre-init/issues/3) | Independently verify P00 exit gates | P00-S01, P00-S02 |
 
 ### P01 — Make support claims reproducible in CI
 
@@ -73,7 +79,3 @@ Compare a native update procedure with a local Copier trial on the same inputs. 
 
 - **Exit** — Preview all changed paths before writing. Preserve unrelated work byte for byte, require explicit resolution of overlapping edits, validate and run affected suites after upgrade, then demonstrate rollback to the starting file hashes. A second application of the same resolved update produces no diff.
 - **Known-bad controls** — Hide an overwrite from the preview, silently replace a customized twin and omit a file from rollback. Require the preview, preservation and rollback checks to catch each defect. Withhold upgrade support if any control escapes.
-
-## Workslice mappings
-
-P00 awaits composition with `ndx-compose-workslices P00`. Add stable IDs, issue links, dependencies and gate ownership here at phase entry.
