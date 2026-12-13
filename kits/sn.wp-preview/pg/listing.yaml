@@ -4,6 +4,8 @@ title: WordPress post listing
 description: WordPress post listing — homepage showing recent published posts.
 cache: false
 variables:
+  kit_root: |
+    return "/kt/sn/" .. (ctx.kit.name == "sn.wp-preview" and "wp-preview" or "wp-edge")
   posts: |
     return ctx.db.query([[
       SELECT title, slug, excerpt, author_name, date_gmt FROM wp_content

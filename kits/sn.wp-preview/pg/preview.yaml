@@ -4,6 +4,8 @@ title: Content preview
 description: WordPress content preview — renders draft or published content from live REST API.
 cache: false
 variables:
+  kit_root: |
+    return "/kt/sn/" .. (ctx.kit.name == "sn.wp-preview" and "wp-preview" or "wp-edge")
   post_id: |
     local id = ctx.get("query.p") or ""
     return id

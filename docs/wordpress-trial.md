@@ -47,15 +47,28 @@ Use a fresh unique post title and slug for each run. Record the starting Edge `s
 
 | Stage | Required observation |
 |---|---|
-| publish | Upload a test image and a published post referencing it. Call `sn-wp-central:publish_media` with the attachment ID, ingress source URL and MIME type. Confirm equal SHA-256 digests of source and published bytes. Catch up Edge and verify the title on both `/kt/sn/wp-edge/listing` and `/kt/sn/wp-edge/post?slug=…`. |
+| publish | Upload a test image and a published post referencing it. Call `sn-wp-central:publish_media` with the attachment ID, ingress source URL and MIME type. Confirm equal SHA-256 digests of source and published bytes. Forward the unchanged signed callbacks to `POST /wh/sn-wp-edge/change` in order. Confirm both execution results succeed and advance the cursor without calling reconcile. Verify the title on both `/kt/sn/wp-edge/listing` and `/kt/sn/wp-edge/post?slug=…`. |
 | preview | Save a distinct autosave. Run `sn-wp-preview:preview_fetch` with `post_id` and `preview=true`. Require the new marker and `is_preview=true` while public content remains unchanged. |
 | promote | Change a visible template marker. Run `sn-wp-preview:promote_templates`, execute the returned copy instructions and transfer the contents of the three dispatch directories to the matching Edge directories. Reload via `POST /hl/reload`. Confirm the marker in rendered HTML. The flow returns instructions and does not perform the copy itself. |
 | interrupt | Suspend callback delivery using the trial relay or replace the test node's callback with an offline test receiver. Leave the origin replay feed available. |
 | update | Publish a changed title. Record a higher origin sequence, the previous Edge title and the unchanged acknowledgement. |
 | delete | Permanently delete the same post before the next scheduled replay. The origin must show absence and a further sequence increase. Edge must still display the previous version. Keep the media object. |
-| recover | Wait for the scheduled run without manual intervention. Save the cron execution ID and result. Verify Edge catches up, the post disappears from both pages and media still matches. Restore delivery and confirm no duplicates on redelivery. |
+| recover | Wait for the scheduled run without manual intervention. Capture the whole scheduled window using the procedure below. Verify Edge catches up, the post disappears from both pages and media still matches. Restore delivery and confirm no duplicates on redelivery. |
 
 For every stage record origin and Edge triples of title (JSON null for absence), media digest and template marker. During the controlled gap the Edge triple must remain frozen. Observe `wp_processed_events` in commit order through a test-only kit flow using `sn.db.query` and the harness HTTP API. Record each effective sequence once and compare with actual visible changes and acknowledgements. A superseded update followed by permanent deletion can have a receipt without a new visible version. Investigate discrepancies before accepting the run.
+
+### Capture the whole recovery window
+
+Record the publication execution IDs as `media_callback` and `post_callback`. Pause relay forwarding before updating and deleting the post. Hold both original signed messages in memory. Do not log the headers or edit the messages.
+
+1. Record the start of the delivery gap. Enumerate **every** Edge reconciliation trigger from that point through recovery in the scheduler log. Check for overlapping workers after reloads. Save all unique execution IDs as `scheduled_ids` in the recovery observation.
+2. Wait for a terminal result from `GET /ex/{id}` for each ID. Rescan the log before closing the observation window. Add one entry to `results` per trigger with `id`, `status`, `result.ok` as `ok` and `result.last_seq` as `last_seq`. Require every worker to succeed at the final sequence. An omitted, failed or unfinished worker invalidates the trial even if another one succeeded.
+3. Run `sn-wp-edge:sync_health` and record `sync.failed_seq` and `sync.retries` as `failed_seq` and `retries`. Require zero for both. Check all receipts and pages before resuming delivery.
+4. Restore relay forwarding and redeliver the queued callbacks. Save the execution IDs as `restored_ids`. Record `delivery_restored` and `redelivery_skipped` as true only after confirming successful duplicate skips through the API with unchanged receipts, acknowledgement and visible state.
+
+### Check page navigation
+
+Before and after promotion, visit both kit roots (`/kt/sn/wp-edge` and `/kt/sn/wp-preview`) with and without a final slash. Also open `/listing`, `/post?slug=…` and `/page?slug=…` under each root using published content. Resolve the stylesheet, Home and post links against the actual page URL. Require the serving kit prefix, CSS content type for styles and HTML with the expected marker for navigation. A JSON error at HTTP 200 fails this check. In a disposable copy strip the prefix from a link and verify the same check rejects it.
 
 ## Check evidence and controls
 
@@ -67,7 +80,7 @@ python3 "$SRE_INIT/scripts/check-wp-trial.py" --observations trial.json
 
 Use the example only to learn the structure. Build the observed file from actual redacted results with `source` set to `observed`. Keep release and plugin versions, timestamps, schedules, execution IDs, logs and independent review alongside it. The checker tests consistency. It cannot authenticate evidence. Keep accelerated test schedules separate from observations of the standard quarter-hour schedule.
 
-Repeat the positive check with a disabled vault. In separate disposable trials suppress scheduled recovery after a confirmed gap, retain stale content after the acknowledgement advances and omit a stage. Every case must prevent acceptance. The built-in controls also test duplicate effects, reused executions, nonconsecutive cursors and a preview that returns the published title.
+Repeat the positive check with a disabled vault. In separate disposable trials suppress scheduled recovery after a confirmed gap, retain stale content after the acknowledgement advances and omit a stage. Every case must prevent acceptance. The built-in controls also test duplicate effects, reused executions, nonconsecutive cursors a preview that returns the published title, failed sibling executions, missing results, unhealthy recovery and absent redelivery evidence.
 
 ## Clean up
 

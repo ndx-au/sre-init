@@ -72,10 +72,29 @@ def check(report, source):
                     "visible state or cursor differs at " + stage["stage"])
         for stage in (update, delete):
             require(stage["edge"] == promoted and stage["ack"] == base, "unconfirmed delivery gap")
-        require(recover["trigger"] == "cron" and marker(recover["execution"])
-                and recover["ack"] == recover["seq"], "scheduled recovery missing")
-        require(recover["execution"] not in executions, "reused recovery execution")
-        executions.add(recover["execution"])
+        scheduled, results = recover["scheduled_ids"], recover["results"]
+        require(recover["trigger"] == "cron" and recover["ack"] == recover["seq"]
+                and isinstance(scheduled, list) and scheduled and all(map(marker, scheduled)),
+                "scheduled recovery missing")
+        require(len(set(scheduled)) == len(scheduled) and executions.isdisjoint(scheduled),
+                "reused recovery execution")
+        executions.update(scheduled)
+        require(isinstance(results, list) and len(results) == len(scheduled)
+                and {result["id"] for result in results} == set(scheduled),
+                "missing or unexpected execution result")
+        for result in results:
+            require(result["status"] == "SUCCESS" and result["ok"] is True
+                    and result["last_seq"] == recover["ack"], "failed or incomplete sibling")
+        require(recover["failed_seq"] == 0 and recover["retries"] == 0,
+                "unhealthy reconciliation")
+        require(recover["delivery_restored"] is True and recover["redelivery_skipped"] is True,
+                "delivery or redelivery unverified")
+        repeats = recover["restored_ids"]
+        require(isinstance(repeats, list) and len(repeats) >= 2, "missing redelivery records")
+        callbacks = [run["media_callback"], run["post_callback"], *repeats]
+        require(all(map(marker, callbacks)) and len(set(callbacks)) == len(callbacks)
+                and executions.isdisjoint(callbacks), "missing or reused callback")
+        executions.update(callbacks)
         require(recover["edge"] == recover["origin"], "stale state after deletion")
         effects = run["effective_sequences"]
         previous = recover["seq"]
@@ -99,8 +118,14 @@ def fixture():
                                seq=i + (2, 2, 2, 2, 3, 4, 4)[j], ack=i + (4 if j == 6 else 2)))
         stages[1].update(draft="private revision", seen="private revision")
         stages[3].update(delivery_paused=True)
-        stages[6].update(trigger="cron", execution=f"example-{i}")
-        runs.append(dict(start_seq=i, observations=stages, central=dict(vault_initialized=True),
+        scheduled = [f"example-{i}-{j}" for j in range(2)]
+        stages[6].update(trigger="cron", scheduled_ids=scheduled, retries=0, failed_seq=0,
+                         delivery_restored=True, redelivery_skipped=True,
+                         restored_ids=[f"update-{i}", f"delete-{i}"],
+                         results=[dict(id=k, status="SUCCESS", ok=True, last_seq=i + 4)
+                                  for k in scheduled])
+        runs.append(dict(start_seq=i, observations=stages, media_callback=f"media-{i}",
+                         post_callback=f"publish-{i}", central=dict(vault_initialized=True),
                          edge=dict(vault_initialized=True), effective_sequences=list(range(i + 1, i + 5))))
     return dict(source="fixture", negative_preflight=dict(vault_initialized=False, blocked=True, writes=0),
                 runs=runs)
@@ -119,7 +144,12 @@ def controls():
         ("stale state", retain_deleted),
         ("incomplete", lambda r: r["observations"].pop()),
         ("missing, duplicate", lambda r: r["effective_sequences"].append(8)),
-        ("reused recovery", lambda r: r["observations"][-1].update(execution="example-0")),
+        ("reused recovery", lambda r: r["observations"][-1].update(scheduled_ids=["example-0-0"])),
+        ("failed or incomplete", lambda r: r["observations"][-1]["results"][1].update(status="FAILED")),
+        ("missing or unexpected", lambda r: r["observations"][-1]["results"].pop()),
+        ("unhealthy", lambda r: r["observations"][-1].update(retries=1)),
+        ("delivery or redelivery", lambda r: r["observations"][-1].update(redelivery_skipped=False)),
+        ("missing or reused callback", lambda r: r.update(post_callback=r["media_callback"])),
         ("nonconsecutive run", lambda r: r.update(start_seq=3)),
         ("draft not previewed", lambda r: r["observations"][1].update(seen="post-4")),
     ]
