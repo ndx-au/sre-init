@@ -1,10 +1,12 @@
 # Kits and bundles
 
-Starter kits in this repository are **production-ready** templates you install into an SRE. They are not embedded in the harness binary — the harness copies them from sre-init (git, SKM, or `--with-local`).
+Starter kits in this repository are templates you install into an SRE. They are not embedded in the harness binary — the harness copies them from sre-init (git, SKM, or `--with-local`).
 
 ---
 
 ## Installing bundles
+
+WordPress bundles remain unqualified pending validation and recovery trials.
 
 From [manifest.yaml](../manifest.yaml):
 
@@ -31,7 +33,7 @@ Requires harness version `>= requires_harness` in the manifest (currently `>=0.3
 |-----|---------|
 | **sn.core-agent** | Agent entrypoints: persona templates, memory wrappers, webhook receiver |
 | **sn.core-rag** | RAG search and citation helpers over harness RAG store |
-| **sn.telemetry** | License/telemetry notices (e.g. expiration flows) |
+| **sn.telemetry** | Expiration notification stub only. No email is sent. |
 | **sn.tools-http** | HTTP connector patterns for external APIs |
 | **sn.supervisor** | Supervision and health coordination flows |
 
@@ -52,7 +54,7 @@ Read each kit's `README.md` for compatibility matrix and required secrets.
 
 ## Kits in repo, not in a bundle
 
-These kits exist under `kits/` and are production-ready, but they are deliberately omitted from the bundles defined in [`manifest.yaml`](../manifest.yaml) (see the `unbundled_kits:` list there).
+These kits exist under `kits/`, but they are deliberately omitted from the bundles defined in [`manifest.yaml`](../manifest.yaml) (see the `unbundled_kits:` list there).
 
 This list in `manifest.yaml` is the source of truth for intentionally unbundled kits (helps with documentation and automated congruence checks).
 

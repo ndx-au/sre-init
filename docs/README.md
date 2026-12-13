@@ -2,7 +2,7 @@
 
 This manual documents how to **run, configure, and extend** a Sentinel Runtime Environment (SRE). It is written for operators, integrators, and automation authors working in an SRE project — not for contributors to the Sentinel harness itself.
 
-The Sentinel harness is distributed separately (proprietary). This repository ([sre-init](https://github.com/ndx-video/sre-init)) supplies **open-source** starter kits, bundles, and skills that `sentinel sre init` installs into your project.
+The Sentinel harness is distributed separately (proprietary). This repository ([sre-init](https://github.com/ndx-au/sre-init)) supplies **open-source** starter kits, bundles, and skills that `sentinel sre init` installs into your project.
 
 ---
 
@@ -64,6 +64,6 @@ After `sentinel sre init`, your SRE root contains:
 | `README.md` | Project quickstart (copied from sre-init) |
 | `{ns}.{name}/` | Kit directories |
 
-The full manual lives in **this repository's `docs/` folder** and is not copied into every init by default. Bookmark [github.com/ndx-video/sre-init/tree/main/docs](https://github.com/ndx-video/sre-init/tree/main/docs) for the latest operator documentation.
+The full manual lives in **this repository's `docs/` folder** and is not copied into every init by default. Bookmark [github.com/ndx-au/sre-init/tree/main/docs](https://github.com/ndx-au/sre-init/tree/main/docs) for the latest operator documentation.
 
 See the [kit compatibility audit](overhaul-audit.md) for results on a specific harness build and known WordPress limitations.

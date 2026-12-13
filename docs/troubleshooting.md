@@ -139,7 +139,7 @@ Check `wp_central.port`, `--wp-port`, and compose stack status (`--compose-up wp
 | Login loops | `sentinel login`, network to SKM |
 | Grace period warnings | Phone-home status in dashboard |
 
-Use `--with-local` for offline kit installs.
+Use `--with-local PATH --with-bundle core` for offline core installs. The local path alone creates a bare scaffold.
 
 ---
 
