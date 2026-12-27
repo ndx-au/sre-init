@@ -16,7 +16,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 VALID_EDITIONS = {"companion", "server", "both"}
 VALID_SIDECAR_KEYS = {"name", "description", "triggers", "input", "limits", "requires"}
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
-RETIRED_API_TOKENS = ("ctx.secret", "sentinel.emit", "sn.cn.", "sn.md.")
+RETIRED_API_RULES = (
+    ("ctx.secret", "retired-pre-m7-vault-api"),
+    ("sentinel.emit", "retired-pre-m7-emit-api"),
+    ("sn.cn.", "retired-pre-m7-cn-namespace"),
+    ("sn.md.", "retired-pre-m7-md-namespace"),
+)
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 DOC_LINK_FILES = ("README.md", "AGENTS.md", "AGENT-REFERENCE.md", "docs/README.md")
 
@@ -54,9 +59,9 @@ def _check_retired_apis(root: Path, errors: list[str]) -> None:
         for lua_file in sorted(base.rglob("*.lua")):
             text = lua_file.read_text(encoding="utf-8")
             rel = str(lua_file.relative_to(root))
-            for token in RETIRED_API_TOKENS:
-                if token in text:
-                    errors.append(f"{rel}: retired pre-M7 API token '{token}' found")
+            for marker, rule_id in RETIRED_API_RULES:
+                if marker in text:
+                    errors.append(f"{rel}: retired pre-M7 API ({rule_id}) found")
 
 
 def _check_yaml_files(root: Path, errors: list[str]) -> None:
@@ -395,7 +400,11 @@ def run_controls() -> None:
             "return function(ctx)\n  local k = ctx.secret('tok')\n  return { ok = k ~= nil }\nend\n",
             encoding="utf-8",
         )
-        _assert_control_fails("4-retired-api-ctx-secret", validate_root(root, True), ["retired pre-M7 API token 'ctx.secret'"])
+        _assert_control_fails(
+            "4-retired-api-vault",
+            validate_root(root, True),
+            ["retired pre-M7 API (retired-pre-m7-vault-api)"],
+        )
 
     # 5. Missing .lua.md twin AND missing test/ suite
     with tempfile.TemporaryDirectory(prefix="catalog-ctrl5-") as td:
