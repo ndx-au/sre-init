@@ -3,5 +3,43 @@ version: "2.0.0"
 requires_harness: ">=0.6.0"
 
 # Multi-flavour boilerplate SRE catalog (ADR 0003).
-# Populated with bare, companion, server-ops, and fcms in P02.
-flavours: {}
+flavours:
+  bare:
+    edition: both
+    description: Minimal empty SRE with M7 layout and agent guidance
+    path: flavours/bare
+    kits: []
+    skills:
+      - sre-core
+      - sre-lua
+  companion:
+    edition: companion
+    description: Personal Yin-Yang Companion SRE for snlite + AI harnesses
+    path: flavours/companion
+    kits:
+      - agent.starter
+    skills:
+      - sre-core
+      - sre-lua
+      - sre-companion
+  server-ops:
+    edition: server
+    description: Server automation SRE with cron, webhook, and event sidecars
+    path: flavours/server-ops
+    kits:
+      - sn.ops-starter
+    skills:
+      - sre-core
+      - sre-lua
+      - sre-triggers
+      - sre-config
+  fcms:
+    edition: server
+    description: File CMS website SRE with Markdown content, templates, and contact intake
+    path: flavours/fcms
+    kits:
+      - sn.fcms-site
+    skills:
+      - sre-core
+      - sre-lua
+      - sre-fcms
