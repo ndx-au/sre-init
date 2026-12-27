@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/sre-init",
-  "reconciled_at_utc": "2026-12-27T07:40:38Z",
+  "reconciled_at_utc": "2026-12-27T07:42:26Z",
   "fetch_complete": true,
   "roadmap_sha256": "a701d3d6f979429425f018dea3482bf15e41dd59fdee16b3d70b919f8efc8ef2",
   "phases": {
     "P00": {
-      "status": "in_progress",
-      "complete": false,
+      "status": "complete",
+      "complete": true,
       "slices": [
         {
           "id": "P00-S01",
@@ -46,13 +46,17 @@
           "required": true,
           "number": 23,
           "url": "https://github.com/ndx-au/sre-init/issues/23",
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-27T07:40:14Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-27T07:42:09Z",
           "comments": [
-            "https://github.com/ndx-au/sre-init/issues/23#issuecomment-8115053726"
+            "https://github.com/ndx-au/sre-init/issues/23#issuecomment-8115053726",
+            "https://github.com/ndx-au/sre-init/issues/23#issuecomment-8115084872"
           ],
-          "evidence": [],
+          "evidence": [
+            "https://github.com/ndx-au/sre-init/issues/23#issuecomment-8115053726",
+            "https://github.com/ndx-au/sre-init/issues/23#issuecomment-8115084872"
+          ],
           "flags": []
         }
       ]
