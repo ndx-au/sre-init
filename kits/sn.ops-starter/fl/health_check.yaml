@@ -3,7 +3,6 @@ description: Probe an HTTP endpoint, persist the result in SQLite, and emit a de
 triggers:
   - name: scheduled_probe
     cron: "*/5 * * * *"
-    overlap: skip
   - name: webhook_probe
     webhook: "/ops/health-check"
 limits:
