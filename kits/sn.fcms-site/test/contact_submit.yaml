@@ -1,0 +1,30 @@
+name: contact_form_submission
+kit: sn.fcms-site
+steps:
+  - name: valid_contact_submission
+    submit: contact
+    data:
+      name: "  Ada Lovelace  "
+      email: "  ADA@Example.COM "
+      message: "Hello from Sentinel FCMS"
+    expect:
+      result:
+        accepted: true
+        email: ada@example.com
+      db_query:
+        sql: "SELECT name, email, message FROM contact_submissions"
+        expect_rows:
+          - name: Ada Lovelace
+            email: ada@example.com
+            message: Hello from Sentinel FCMS
+
+  - name: invalid_email_rejected
+    submit: contact
+    data:
+      name: "Grace Hopper"
+      email: "not-an-email"
+      message: "Test message"
+    expect:
+      result:
+        accepted: false
+        error: invalid_email

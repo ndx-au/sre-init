@@ -1,0 +1,5 @@
+namespace: sn
+name: fcms-site
+version: "1.0.0"
+description: M7 File CMS starter kit with Markdown content, Go templates, public assets, and contact form handler
+author: NDX

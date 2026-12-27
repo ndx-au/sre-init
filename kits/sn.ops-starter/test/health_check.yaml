@@ -1,0 +1,76 @@
+name: health_check_and_notify
+kit: sn.ops-starter
+secrets:
+  health_token:
+    kind: bearer
+    value: test-bearer-token
+    origins:
+      - https://status.example.com
+http:
+  - method: GET
+    url: https://status.example.com/health
+    expect_headers:
+      Authorization: "Bearer test-bearer-token"
+    status: 200
+    body: '{"status":"ok"}'
+  - method: GET
+    url: https://status.example.com/degraded
+    status: 503
+    body: '{"status":"unavailable"}'
+steps:
+  - name: healthy_probe_with_secret
+    run: health_check
+    input:
+      url: https://status.example.com/health
+      secret_name: health_token
+    expect:
+      result:
+        ok: true
+        url: https://status.example.com/health
+        status: 200
+        state: healthy
+      events: []
+      db_query:
+        sql: "SELECT url, status, state FROM health_checks WHERE url = 'https://status.example.com/health'"
+        expect_rows:
+          - url: https://status.example.com/health
+            status: 200
+            state: healthy
+
+  - name: degraded_probe_emits_event
+    run: health_check
+    input:
+      url: https://status.example.com/degraded
+    expect:
+      result:
+        ok: false
+        url: https://status.example.com/degraded
+        status: 503
+        state: degraded
+      events:
+        - topic: kf.sn.ops-starter.health_degraded
+      db_query:
+        sql: "SELECT url, status, state FROM health_checks WHERE url = 'https://status.example.com/degraded'"
+        expect_rows:
+          - url: https://status.example.com/degraded
+            status: 503
+            state: degraded
+
+  - name: notify_records_alert
+    run: notify
+    input:
+      url: https://status.example.com/degraded
+      status: 503
+      state: degraded
+    expect:
+      result:
+        recorded: true
+        url: https://status.example.com/degraded
+        status: 503
+        state: degraded
+      db_query:
+        sql: "SELECT url, status, state FROM health_alerts"
+        expect_rows:
+          - url: https://status.example.com/degraded
+            status: 503
+            state: degraded

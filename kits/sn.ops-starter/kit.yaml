@@ -1,0 +1,5 @@
+namespace: sn
+name: ops-starter
+version: "1.0.0"
+description: M7 server automation starter kit with HTTP health checks, SQLite state, and event alerts
+author: NDX
