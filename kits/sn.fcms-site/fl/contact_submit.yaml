@@ -1,0 +1,12 @@
+name: contact_submit
+description: Validate and store contact form submissions in SQLite.
+triggers:
+  - name: on_contact_form
+    event: "kf.sn.fcms-site.contact"
+limits:
+  timeout: 10s
+  output_bytes: 32768
+requires:
+  - db
+  - json
+  - log

@@ -1,0 +1,12 @@
+name: notify
+description: Persist degraded health check alerts in SQLite when kf.sn.ops-starter.health_degraded fires.
+triggers:
+  - name: on_health_degraded
+    event: "kf.sn.ops-starter.health_degraded"
+limits:
+  timeout: 10s
+  output_bytes: 32768
+requires:
+  - db
+  - json
+  - log
