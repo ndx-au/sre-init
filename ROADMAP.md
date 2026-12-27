@@ -34,7 +34,13 @@ Author ADR 0003 (`docs/decisions/0003-multi-flavour-monorepo.md`), retire legacy
 - **Exit** — ADR 0003 exists and defines `manifest.yaml` v2, two-layer layout (`flavours/` + `kits/` + `skills/`), edition rules, and skill ownership. All legacy pre-M7 kits and duplicated `docs/` pages are retired. `python3 scripts/catalog.py --controls` exits `0` on the repo schema and rejects every seeded known-bad fixture. Hosted/local CI workflow matches `scripts/catalog.py`.
 - **Known-bad controls** — (1) `fl/*.lua` not ending with `return function(ctx)`, (2) legacy `md/` or `cn/` directory or `kit.yaml` `events:`, (3) retired API usage (`ctx.secret`, `sentinel.emit`, `sn.cn.`, `sn.md.`), (4) missing `.lua.md` twin or missing `test/` suite, (5) invalid flavour `edition` or unknown kit/skill reference in `manifest.yaml`. Each control must fail `scripts/catalog.py` with a distinct diagnostic.
 
-Workslice mappings: *(pending composition)*
+**Workslice mappings**
+
+| Slice | Title | Requires |
+|---|---|---|
+| [P00-S01](https://github.com/ndx-au/sre-init/issues/21) | Author ADR 0003, retire pre-M7 catalog, and establish manifest.yaml v2 | None |
+| [P00-S02](https://github.com/ndx-au/sre-init/issues/22) | Upgrade scripts/catalog.py and public CI for M7 static invariants and controls | `P00-S01` |
+| [P00-S03](https://github.com/ndx-au/sre-init/issues/23) | Independently verify P00 exit gates | `P00-S01`, `P00-S02` |
 
 ### P01 — Unified `--flavour` CLI pathway in `../sentinel` (Server & Companion)
 
@@ -45,7 +51,13 @@ Extend `../sentinel/internal/sreinit` to parse `manifest.yaml` v2 (`flavours:` w
 - **Exit** — `go test ./internal/sreinit/... ./cmd/snlite/... ./cmd/sentinel/commands/...` passes with 0 failures and 0 skips on the isolated worktree. `TestSnliteForbiddenImports` and `TestSnliteRejectsBeforeListen` pass. Stripped `snlite` (`CGO_ENABLED=0`) remains `<= 18 MiB`. Freshly built `sndev` and `snlitedev` support `--list-flavours`, `--flavour`, `--with-local`, and `--ref`. PR is pushed to `ndx-au/sentinel`.
 - **Known-bad controls** — (1) `snlite -p . sre init --flavour server-ops` rejected with edition error before writing project files, (2) unknown `--flavour nonexistent` exits non-zero on both binaries, (3) flavour containing a broken Lua flow (`function main()`) is rejected by `flowcatalog.ValidateKits`, (4) bad `--ref nonexistent-ref` fails cleanly without leaving partial files.
 
-Workslice mappings: *(pending composition)*
+**Workslice mappings**
+
+| Slice | Title | Requires |
+|---|---|---|
+| [P01-S01](https://github.com/ndx-au/sre-init/issues/24) | Extend sentinel internal/sreinit for v2 flavours, edition guards, and tarball fallback | `P00-S03` |
+| [P01-S02](https://github.com/ndx-au/sre-init/issues/25) | Wire --flavour CLI pathway into sentinel Server and snlite Companion and open PR | `P01-S01` |
+| [P01-S03](https://github.com/ndx-au/sre-init/issues/26) | Independently verify P01 exit gates | `P01-S01`, `P01-S02` |
 
 ### P02 — Core M7 flavours, shared kits, and M7/M8/M9 agent skills
 
@@ -56,7 +68,14 @@ Author the 4 core M7 flavours (`flavours/bare`, `flavours/companion`, `flavours/
 - **Exit** — All 4 flavours, 3 kits, and 6 skills conform to ADR 0003 and pass `python3 scripts/catalog.py --controls` with 0 errors. Every kit has `lib/`, `fl/*.lua` returning `function(ctx)`, `*.lua.md` twins, and both `test/*.yaml` and `test/*_test.lua` suites. Zero retired pre-M7 API references remain in `kits/`, `flavours/`, `skills/`, or `.claude/rules/`.
 - **Known-bad controls** — Seed each `catalog.py` control against the populated tree (broken flow signature, retired `ctx.secret`, missing twin, missing test, invalid flavour kit ref) and confirm immediate detection.
 
-Workslice mappings: *(pending composition)*
+**Workslice mappings**
+
+| Slice | Title | Requires |
+|---|---|---|
+| [P02-S01](https://github.com/ndx-au/sre-init/issues/27) | Author bare and companion flavours with M7 agent.starter kit | `P00-S03` |
+| [P02-S02](https://github.com/ndx-au/sre-init/issues/28) | Author server-ops and fcms flavours with M7 sn.ops-starter and sn.fcms-site kits | `P00-S03` |
+| [P02-S03](https://github.com/ndx-au/sre-init/issues/29) | Rewrite M7/M8/M9 agent skills and retire pre-M7 skills | `P00-S03` |
+| [P02-S04](https://github.com/ndx-au/sre-init/issues/30) | Independently verify P02 exit gates | `P02-S01`, `P02-S02`, `P02-S03` |
 
 ### P03 — Live cross-edition qualification (`sndev` & `snlitedev`) and release readiness
 
@@ -67,7 +86,13 @@ Rewrite `scripts/check-install.py` and `scripts/qualify.py` for v2 flavours and 
 - **Exit** — `scripts/check-install.py --controls --sndev <bin> --snlite <bin>` and `scripts/qualify.py --sndev <bin> --snlite <bin>` exit `0`: all 4 flavours install, validate with 0 errors/warnings, resolve all links/skills, and pass non-zero deterministic tests (`agent.starter`, `sn.ops-starter`, `sn.fcms-site`); `snlitedev` installs, validates, tests, and audits `bare` and `companion` cleanly; all known-bad controls fail for their expected reasons; hosted GitHub Actions `catalog.yml` is green on `main`.
 - **Known-bad controls** — (1) `snlitedev` rejects `server-ops` and `fcms` (`edition: server`), (2) unknown flavour rejected on both binaries, (3) seeded failing assertion in `test/*.yaml` fails `sre test`, (4) seeded pre-M7 flow fails `sre init` / `sre validate`, (5) seeded broken Markdown link in a flavour README fails `check-install.py`.
 
-Workslice mappings: *(pending composition)*
+**Workslice mappings**
+
+| Slice | Title | Requires |
+|---|---|---|
+| [P03-S01](https://github.com/ndx-au/sre-init/issues/31) | Rewrite check-install.py and qualify.py for v2 flavours across Server and Companion | `P01-S03`, `P02-S04` |
+| [P03-S02](https://github.com/ndx-au/sre-init/issues/32) | Run live cross-edition qualification, update SUPPORT.md/README.md, and verify CI | `P03-S01` |
+| [P03-S03](https://github.com/ndx-au/sre-init/issues/33) | Independently verify P03 exit gates | `P03-S01`, `P03-S02` |
 
 ---
 
