@@ -1,0 +1,10 @@
+version: "0.1.0"
+name: my-companion
+description: Personal Yin-Yang Sentinel Companion SRE
+flavour: companion
+
+# Optional outbound HTTP origin allowlist for Companion flows.
+# Every sn.http.* request must match an explicitly allowed origin.
+# outbound:
+#   origins:
+#     - https://api.example.com

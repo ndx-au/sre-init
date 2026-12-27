@@ -1,0 +1,20 @@
+name: hello_greeting_cases
+kit: agent.starter
+steps:
+  - name: default_greeting
+    run: hello
+    input: {}
+    expect:
+      result:
+        ok: true
+        name: world
+        greeting: "Hello, world!"
+  - name: custom_name_trimmed
+    run: agent-starter:hello
+    input:
+      name: "  Sentinel  "
+    expect:
+      result:
+        ok: true
+        name: Sentinel
+        greeting: "Hello, Sentinel!"

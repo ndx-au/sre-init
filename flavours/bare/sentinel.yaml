@@ -1,0 +1,4 @@
+version: "0.1.0"
+name: my-sre
+description: Minimal Sentinel Runtime Environment
+flavour: bare
