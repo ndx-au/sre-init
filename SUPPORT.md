@@ -1,38 +1,49 @@
-# Sentinel compatibility checks
+# Sentinel Compatibility & Qualification (v2 — M7+)
 
-The manifest declares a minimum of v0.3.0. The M0 release decision remains open until **both** the minimum and current supported release pass. A development build provides diagnostic evidence only. WordPress support also requires independent M1 qualification.
+`manifest.yaml` (`schema_version: 2`, `version: "2.0.0"`) declares `requires_harness: ">=0.6.0"` (Sentinel M7+: `flowcatalog`/`flowrun`/`flowtest`, Control v2, and unified `--flavour` CLI across Server and Companion).
 
-| Harness | Catalog | 15 non-WordPress suites | WordPress |
-|---|---|---|---|
-| v0.3.0 | Pending licensed binary | Unverified | Unverified |
-| v0.5.0 | 13 bundled + 5 manual installed | 55 passed, 0 failed, 0 skipped, all validated | Unqualified |
-| checkpoint/security-baseline-2026-10-26-86-g180f7ba | 13 bundled + 5 manual installed | 55 passed, 0 failed, 0 skipped, all validated | Unqualified |
+Pre-M7 harnesses (`v0.3.0`–`v0.5.0`) and legacy WordPress flavours are retired from the v2 baseline (see [ADR 0003](docs/decisions/0003-multi-flavour-monorepo.md)).
 
-These are P01 observations on the catalog at [c8b10de](https://github.com/ndx-au/sre-init/tree/c8b10de). See [the qualification issue](https://github.com/ndx-au/sre-init/issues/6) for evidence and outstanding versions. Recheck the candidate revision before each release.
+## Observed v2 Qualification Matrix
 
-## Public checks
+Qualified on **2026-12-27** against freshly built Sentinel Server (`sndev`) and Sentinel Companion (`snlitedev`) from `ndx-au/sentinel` branch `feat/sre-init-flavours` (PR #159, revision `375d0773`):
 
-Run `python3 -m pip install PyYAML==6.0.3` in a disposable Python 3.12 environment, then `python3 scripts/catalog.py`. Pull requests use the same checks for manifest membership, YAML syntax and production Lua companions.
+| Flavour | Edition | Kits | `sre validate` | `sre test` | Companion `audit` |
+|---|---|---|---|---|---|
+| `bare` | `server` (`sndev`) | `none` | PASS (`0 kit(s)`, `0 warning(s)`) | n/a (`0 kits`) | n/a |
+| `companion` | `server` (`sndev`) | `agent.starter` | PASS (`1 kit(s)`, `0 warning(s)`) | PASS (`6 passed`) | n/a |
+| `server-ops` | `server` (`sndev`) | `sn.ops-starter` | PASS (`1 kit(s)`, `0 warning(s)`) | PASS (`4 passed`) | n/a |
+| `fcms` | `server` (`sndev`) | `sn.fcms-site` | PASS (`1 kit(s)`, `0 warning(s)`) | PASS (`4 passed`) | n/a |
+| `bare` | `companion` (`snlitedev`) | `none` | PASS (`SRE validation passed`) | n/a (`0 kits`) | PASS (`exit 0`) |
+| `companion` | `companion` (`snlitedev`) | `agent.starter` | PASS (`SRE validation passed`) | PASS (`exit 0`) | PASS (`exit 0`) |
 
-## Licensed runs
+All 4 flavours passed `--list-flavours` (0 files written), exact kit & `.claude/skills/<name>/SKILL.md` composition, and 0 broken Markdown links.
 
-On a trusted revision, obtain authorized Sentinel builds and verify their release checksums before execution. The current supported build is the [v0.5.0 developer CLI](https://github.com/ndx-au/sentinel/releases/tag/v0.5.0). Update the CURRENT constant in [the runner](scripts/qualify.py) and this table together when changing releases. The runner uses temporary projects and clean homes. Keep tokens and cloud credentials out of the command and the project. Use the harness vault for any external service setup.
+## Public Static Checks (CI)
+
+Hosted GitHub Actions (`.github/workflows/catalog.yml`) runs the static M7+ catalog validator and all 6 synthetic known-bad controls on every push and pull request:
 
 ```bash
-# Diagnostic only, one or more available binaries
-python3 scripts/qualify.py --inspect /path/to/current/sndev
-
-# M0 release check, both exact versions required
-python3 scripts/qualify.py /path/to/minimum/sentinel /path/to/current/sndev
+python3 -m pip install PyYAML==6.0.3
+python3 scripts/catalog.py --require-flavours --controls
 ```
 
-Capture the revision, binary checksums, command, exit status and per-kit output on the qualification issue. Each run checks separate bundle installs followed by one combined install with five manual copies. It validates and tests each installed kit separately, including kits after a failing suite. Validation failure, an empty or skipped suite, a load or test failure in the non-WordPress set, fewer than 55 passes, or a missing installation blocks M0. WordPress validation and suite results are reported independently.
+## Live Cross-Edition Qualification
 
-## Reproducing failure controls
+With authorized Sentinel Server (`sndev` / `sentinel`) and Companion (`snlitedev` / `snlite`) binaries:
 
-Start each case in a separate disposable archive of the candidate revision. Run the same single-build inspection after each edit. Expect nonzero status, a failure for sn.core-agent and a result for sn.tools-http later in the output.
+```bash
+# Install, link/skill, validate, audit, and 5 install known-bad controls
+python3 scripts/check-install.py --controls --sndev /path/to/sndev --snlite /path/to/snlitedev
 
-- Add `function test_control() sn.test.eq(1, 2) end` to kits/sn.core-agent/fl/assistant_test.lua.
-- Insert `error("load control")` as the first line of kits/sn.core-agent/md/agent.lua.
+# Full qualification: static catalog + check-install + sre test matrix + mutated test control
+python3 scripts/qualify.py --controls --sndev /path/to/sndev --snlite /path/to/snlitedev
+```
 
-On a clean archive run the release command with only the current build and no inspection flag. Expect nonzero status naming both required versions.
+### Automated Known-Bad Controls (`--controls`)
+
+1. **Edition guard (`server-ops` & `fcms` on Companion):** `snlitedev -p <dir> sre init --flavour server-ops` and `--flavour fcms` fail closed with an edition error and write 0 files.
+2. **Unknown flavour:** `--flavour does-not-exist` fails on both `sndev` and `snlitedev` with 0 files written.
+3. **Pre-M7 flow syntax:** Seeding `function main()` in `kits/agent.starter/fl/hello.lua` fails `sndev sre init --flavour companion`.
+4. **Broken Markdown link:** Appending `[Missing](docs/missing-control.md)` to `flavours/bare/README.md` fails `check-install.py` link verification.
+5. **Mutated test assertion:** Mutating the expected greeting in `agent.starter/test/hello.yaml` fails both `sndev sre test -p .` and `snlitedev -p . sre test`.

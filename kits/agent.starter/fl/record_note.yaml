@@ -1,0 +1,26 @@
+name: record_note
+description: Store and list structured notes in kit-scoped SQLite
+input:
+  type: object
+  properties:
+    action:
+      type: string
+      description: Operation to perform (add or list)
+    title:
+      type: string
+      description: Note title when action is add
+    body:
+      type: string
+      description: Note body when action is add
+    tags:
+      type: array
+      description: Optional list of string tags
+      items:
+        type: string
+limits:
+  timeout: 5s
+  output_bytes: 65536
+requires:
+  - db
+  - json
+  - log

@@ -1,0 +1,17 @@
+name: health_check
+description: Probe an HTTP endpoint, persist the result in SQLite, and emit a degraded event when unhealthy.
+triggers:
+  - name: scheduled_probe
+    cron: "*/5 * * * *"
+  - name: webhook_probe
+    webhook: "/ops/health-check"
+limits:
+  timeout: 15s
+  output_bytes: 65536
+requires:
+  - http
+  - secret
+  - db
+  - event
+  - json
+  - log

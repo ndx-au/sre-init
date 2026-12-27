@@ -1,0 +1,14 @@
+name: my-server-ops
+version: "0.1.0"
+description: Sentinel Server automation SRE
+flavour: server-ops
+
+# Optional: export flows over the Sentinel mesh
+# exports:
+#   flows:
+#     - sn-ops-starter:health_check
+
+# Optional: allowlisted outbound HTTP origins for flows using sn.http
+# outbound:
+#   origins:
+#     - https://status.example.com

@@ -1,0 +1,43 @@
+name: record_and_list_notes
+kit: agent.starter
+steps:
+  - name: add_first_note
+    run: record_note
+    input:
+      action: add
+      title: "  Daily Check  "
+      body: "Companion SRE is healthy."
+      tags:
+        - ops
+        - daily
+    expect:
+      result:
+        ok: true
+        id: 1
+        title: Daily Check
+        body: Companion SRE is healthy.
+        tags:
+          - ops
+          - daily
+      db_query:
+        sql: SELECT id, title, body, tags_json FROM notes ORDER BY id ASC
+        expect_rows:
+          - id: 1
+            title: Daily Check
+            body: Companion SRE is healthy.
+            tags_json: '["ops","daily"]'
+  - name: list_notes
+    run: agent-starter:record_note
+    input:
+      action: list
+    expect:
+      result:
+        ok: true
+        count: 1
+        notes:
+          - id: 1
+            title: Daily Check
+            body: Companion SRE is healthy.
+            tags:
+              - ops
+              - daily

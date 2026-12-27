@@ -1,0 +1,5 @@
+name: my-fcms-site
+version: "0.1.0"
+description: Sentinel File CMS website SRE
+flavour: fcms
+default_kit: sn.fcms-site

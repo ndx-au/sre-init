@@ -2,9 +2,13 @@
 paths:
   - ".progress/**/*.md"
   - "ROADMAP.md"
+  - "**/ROADMAP.md"
+  - "**/.progress/**/*.md"
 ---
 
 # DotProgress entry
+
+With an explicit `map:<path>`, resolve the selected directory from the Git root per AGENTS.md. All entries and counters below are local to that map. Use the shared format and never fall back to writing root entries.
 
 Follow [.progress/README.md](../../.progress/README.md). Entries are **append-only** — never edit, rename, or delete committed files.
 

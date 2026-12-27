@@ -1,28 +1,25 @@
 ---
 name: skill-twins
-description: Mandatory paired *.lua.md companions for Lua sources. Read before edits, update after.
+description: Mandatory paired *.lua.md companions for M7+ Lua sources in fl/ and lib/. Read before edits, update after.
 paths:
   - "**/*.lua"
   - "**/fl/**/*.lua"
-  - "**/md/**/*.lua"
-  - "**/cn/**/*.lua"
+  - "**/lib/**/*.lua"
   - "kits/**/*.lua"
-  - "skills/**/*.lua"
-  - "**/*_test.lua"
+  - "flavours/**/*.lua"
 ---
 
-# Skill Twin Companions (Lua *.md files)
+# Skill Twin Companions (Lua `*.lua.md` files)
 
-Every Lua file (flows in `fl/`, modules in `md/`, connectors in `cn/`) **must** have a co-located skill twin:
+Every non-test Lua file in `fl/` or `lib/` **must** have a co-located, non-empty skill twin:
 
-- `fl/assistant.lua` → `fl/assistant.lua.md`
-- `md/agent_memory.lua` → `md/agent_memory.lua.md`
+- `fl/run.lua` → `fl/run.lua.md`
+- `lib/helpers.lua` → `lib/helpers.lua.md`
+
+Test files live under `test/` (`test/*.yaml` and `test/*_test.lua`) and do not require `*.lua.md` twins.
 
 **Mandatory agent behavior:**
-- Read the matching `*.lua.md` twin **before** you begin editing the `.lua` source.
-- After any semantic change (new secrets, DB usage, error paths, params contract, behavior), append or update the twin with the new facts.
-- Twins provide persistent per-artifact memory across sessions and are the primary way to avoid re-explaining the same component on every turn.
+- Read the matching `*.lua.md` twin **before** editing the `.lua` source.
+- Update the twin **after** any semantic change (new `sn.secret.ref` names, DB schema, error paths, input/output contract, or sidecar triggers).
 
-This rule is **not** expressed in prose elsewhere; the `paths` glob makes it mechanically conditional on the presence of Lua source files.
-
-Applies in both source `kits/` and installed SRE projects.
+Applies in both source `kits/` and initialized SRE projects.

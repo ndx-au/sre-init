@@ -1,20 +1,21 @@
 ---
 name: flow-constraints
-description: Hard constraints on what belongs in Lua flows vs harness-managed subsystems.
+description: Hard constraints on M7+ Lua flows vs harness-managed subsystems.
 paths:
   - "**/*.lua"
   - "**/fl/**/*.lua"
+  - "**/lib/**/*.lua"
   - "kits/**/*.lua"
+  - "flavours/**/*.lua"
 ---
 
-# Flow Constraints (What Not To Do In Lua)
+# Flow Constraints (M7+ Lua Runtime)
 
-- **Backups & long-running archival**: Harness owns `/bk/plans`, storage points (`/st`), and backup execution. Flows must only *observe* via `sn.backup.*` events or the read-only `sn.backup` module. Never implement tar/zip/upload loops or cron "archive everything" jobs inside `main()`.
-- **Secrets**: Always `local tok = ctx.secret("name")`. Never hard-code, never log the secret value, never put secrets in `params` or return values that get persisted in results.
-- **Database access**: Always use parameterized queries. Never string concatenation for SQL (`sn.db.exec("... WHERE id = ?", id)`).
-- **Lifecycle**: Respect the four required hooks for Pattern A flows (`setup`, `main`, `cleanup`, `failed`). Use Pattern B (return {run=...}) only for form-driven flows.
-- **Error handling**: Guard I/O boundaries (`sn.http.*`, `sn.json.dec`, `sn.db.*`, connector calls) with `pcall` where failures are expected. Let unexpected errors surface to `failed()`.
-
-These constraints are mechanically scoped to `**/*.lua` (flow, module, and connector sources) via the paths glob rather than English scoping sentences.
+- **Flow entry signature**: Every flow file in `fl/*.lua` must return a single handler function (`return function(ctx) ... end`). Declare triggers, input schemas, limits, and capabilities in the adjacent `fl/<name>.yaml` sidecar.
+- **Secrets**: Never hard-code, log, or persist raw secret values. Use opaque secret references via `sn.secret.ref("name")` so the harness resolves credentials at the outbound boundary.
+- **Database access**: Always use parameterized queries (`sn.db.exec("... WHERE id = ?", id)`). Never concatenate untrusted input into SQL.
+- **Backups & long-running archival**: The harness owns backup plans and storage points. Flows may observe backup state or trigger bounded tasks, never run unbounded archive/upload loops.
+- **Reusable code**: Place kit-local helpers in `lib/*.lua` and project-wide helpers in `shared/*.lua`.
+- **Error handling**: Guard expected I/O failures (`sn.http.*`, `sn.json.*`, `sn.db.*`) with `pcall` and return structured error tables; let unexpected invariant violations surface cleanly.
 
 Cross-reference: `skills/sre-lua/SKILL.md` and `skills/sre-triggers/SKILL.md`.

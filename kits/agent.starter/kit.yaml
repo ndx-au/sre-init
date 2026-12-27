@@ -1,0 +1,5 @@
+namespace: agent
+name: starter
+version: "1.0.0"
+description: M7 starter kit demonstrating pure Lua libraries, parameterized SQLite note storage, and flowtest suites
+author: NDX
