@@ -2,7 +2,7 @@
 
 Immutable audit trail for project work. Record **what happened and why** by **appending** new files — never edit, rename, or delete committed entries.
 
-Tie milestone work to your project's milestones (typically from [`ROADMAP.md`](../ROADMAP.md) at the repo root, if you use one). Use **General** or **Fix** entries for meaningful work that is not tied to a milestone. This folder is **tracked in git**. Do not add `.progress/` to `.gitignore`.
+Tie milestone work to your project's milestones (typically from [ROADMAP.md](../ROADMAP.md) at the repo root, if you use one). Use **General** or **Fix** entries for meaningful work that is not tied to a milestone. This folder is **tracked in git**. Do not add `.progress/` to `.gitignore`.
 
 ## Directory layout
 
@@ -213,7 +213,7 @@ Migration note:
 
 | Document | Role |
 |----------|------|
-| [`ROADMAP.md`](../ROADMAP.md) | **What** to build, milestone gates *(optional)* |
+| [ROADMAP.md](../ROADMAP.md) | **What** to build, milestone gates *(optional)* |
 | `.progress/` | **Historical record** of what was done, when, and why |
 
 ## Finding the next number

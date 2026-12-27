@@ -1,113 +1,76 @@
-# Sentinel sre-init roadmap
+# Sentinel `sre-init` Roadmap (v2 — M7+ Multi-Flavour Boilerplate SRE Monorepo)
 
-Plan revision 1 · 2026-12-14 · Based on the [overhaul audit](docs/overhaul-audit.md) at `733980e`.
+Plan revision 2 · 2026-12-27 · Based on the [overhaul audit](docs/overhaul-audit.md) at `f6704ac` against `../sentinel` (`7989868`/`f83e09e`, M7–M9).
 
-**Delivery** — See the issue mappings in each phase and [live issue snapshot](ROADMAP.state.json). The [README](README.md) defines product intent in the absence of a separate PRD. The [manifest](manifest.yaml) defines bundle membership. Fix numbers below refer to the [prioritized findings](docs/overhaul-audit.md#required-fixes-prioritized).
+**Delivery** — See the workslice mappings in each phase and [live issue snapshot](ROADMAP.state.json). Product intent is defined by [docs/overhaul-audit.md](docs/overhaul-audit.md), [README.md](README.md), and [ADR 0003](docs/decisions/0003-multi-flavour-monorepo.md) (authored in `P00`). This roadmap supersedes the retired pre-M7 v1 plan (`#1`–`#20`).
 
 ## Milestones
 
 | Milestone | Operator outcome | Release decision and external qualification |
 |---|---|---|
-| M0 — Trustworthy starter installs | Operators know which profiles work and can reproduce a local install. | P00 and P01 must pass. Qualify core and examples on licensed Sentinel builds for the declared minimum and current supported release. List manual kits separately. |
-| M1 — Recoverable WordPress replication | Operators can publish, preview and recover missed changes without losing updates. | After M0, require P02–P04 and a live disposable WordPress central, preview and edge trial. Keep both WordPress profiles unqualified until then. |
-| M2 — Safe template upgrades | Operators can review changes and retain local work. | After M0, require P05 on a customized project from a prior release. Limit claims to profiles that passed their own qualification. |
+| **M0 — Flavour contract, repo reset & static CI** | Maintainers and CI enforce an unambiguous M7+ `manifest.yaml` v2 contract with zero legacy pre-M7 kit/doc/skill rot. | `P00` must pass `PHASE_CLEAN` with green public GitHub Actions CI (`catalog.yml`) and all static known-bad controls passing. |
+| **M1 — Unified Sentinel CLI `--flavour` pathway (`../sentinel`)** | Both Sentinel Server (`sentinel`/`sndev`) and Sentinel Companion (`snlite`/`snlitedev`) can list and initialize SRE flavours from `sre-init` via `--flavour <name>`, `--with-local`, and `--ref` (with edition safety and `git`-free tarball fallback). | `P01` must pass `PHASE_CLEAN` on an isolated branch/PR in `ndx-au/sentinel` with all Go unit tests, `TestSnliteForbiddenImports`, `TestSnliteRejectsBeforeListen`, and stripped `snlite` binary budget (`<= 18 MiB`) green. |
+| **M2 — Core M7 flavours, skills & cross-edition qualification** | Operators and AI agents can scaffold, validate, and test 4 runnable M7 flavours (`bare`, `companion`, `server-ops`, `fcms`) and M7/M8/M9 agent skills on both `sndev` and `snlitedev`. | `P02` and `P03` must pass `PHASE_CLEAN` with live `sndev` + `snlitedev` qualification across all 4 flavours, non-zero deterministic test counts, edition-guard controls, and green hosted CI. |
 
-M0 can ship independently. Prioritize M1 after M0. P05 may proceed if an external WordPress trial is blocked. Exclude new profiles, a general connector platform, harness implementation changes and mandatory third-party tooling. Record any required harness change as an external dependency.
+### Exclusions (explicitly deferred)
+
+- **WordPress flavours (`wp-central`, `wp-preview`, `wp-edge`):** Retired from the M7 baseline catalog; deferred until explicitly prioritized in a future milestone requiring a dedicated M7 port and live WordPress/MariaDB trial.
+- **Duplicated Sentinel harness docs (`docs/` 20-file manual):** Retired in favor of authoritative `ndx-au/sentinel-docs` (`https://docs.ndx-sentinel.com`).
+- **Pre-M7 harness compatibility (`v0.3.0`–`v0.5.0`):** Dropped; v2 targets M7+ (`flowcatalog`/`flowrun`/`flowtest`, Control v2, Server & Companion).
+- **Mandatory third-party scaffolders (Copier/Python):** `sre init` remains pure-Go single-binary zero-dependency across Server and Companion.
 
 ## Verification and ownership
 
-Use the [agent workflow](AGENTS.md) and [workslice template](.github/ISSUE_TEMPLATE/workslice.md). At each phase entry search open and closed issues, map each deliverable and gate to a Pnn-Snn issue with dependencies, and reserve independent review. Create ROADMAP.state.json with the first live mappings. Full-auto opened all six phases for independent work. Entry conditions still govern integrated acceptance. Each review slice depends on its predecessor gate where applicable.
-
-For every gate, run the good case and each known-bad control through the same check in separate disposable copies. A control must fail for the intended reason. Record the revision, harness version, fixture, commands, expected and observed outcomes and sanitized logs on the owning issue. An independent reviewer repeats the decisive checks at the final revision. Missing evidence, skipped required cases and unavailable external environments keep the affected gate open.
+Follow [AGENTS.md](AGENTS.md) and the [workslice template](.github/ISSUE_TEMPLATE/workslice.md). Every decisive gate runs the passing case and each **known-bad control** in isolated temporary workspaces under `/mnt/build/`. An independent reviewer verifies every phase via `ndx-verify-phase` before marking it `PHASE_CLEAN`.
 
 ## Phases
 
-### P00 — Make local installation verifiable
+### P00 — Flavour contract, repo reset, and M7 static CI
 
-**M0 · Entry** — No predecessor. Obtain a local template checkout, clean directories and a licensed harness. Covers [Quick start](README.md#quick-start), [Bundles](README.md#bundles) and fixes 5–6.
+**M0 · Entry** — No predecessor. Covers audit blockers 1–2 and majors 5–8.
 
-Document the explicit offline bundle flag, empty scaffold behavior, telemetry stub and WordPress limitations. Check generated guidance separately from source documentation.
+Author ADR 0003 (`docs/decisions/0003-multi-flavour-monorepo.md`), retire legacy pre-M7 kits, duplicated 20-file `docs/` manual, legacy WP/upgrade scripts, and stale `.cursor/rules/`. Establish `manifest.yaml` (`schema_version: 2`, `version: "2.0.0"`, `requires_harness: ">=0.6.0"`), rewrite `README.md`, `AGENT-REFERENCE.md`, `kits/AGENTS.md`, and `.claude/rules/` for M7+, and upgrade `scripts/catalog.py` + `.github/workflows/catalog.yml` to enforce M7 AST/structural invariants and `--controls` self-tests.
 
-- **Exit** — Follow the documented commands from empty directories. The bare scaffold contains zero kits. Core and examples each contain exactly their five declared kits and pass `sentinel sre validate -p .` with zero errors and warnings. Confirm installed skill paths and manual links resolve. Reconcile all 18 kit directories against 13 bundled and five manual entries with no omissions or duplicates.
-- **Known-bad controls** — Omit the core selector, swap one kit for another without changing the count, break a generated reference and duplicate a manifest entry. Each corresponding check must reject its fixture even if validation exits zero.
+- **Exit** — ADR 0003 exists and defines `manifest.yaml` v2, two-layer layout (`flavours/` + `kits/` + `skills/`), edition rules, and skill ownership. All legacy pre-M7 kits and duplicated `docs/` pages are retired. `python3 scripts/catalog.py --controls` exits `0` on the repo schema and rejects every seeded known-bad fixture. Hosted/local CI workflow matches `scripts/catalog.py`.
+- **Known-bad controls** — (1) `fl/*.lua` not ending with `return function(ctx)`, (2) legacy `md/` or `cn/` directory or `kit.yaml` `events:`, (3) retired API usage (`ctx.secret`, `sentinel.emit`, `sn.cn.`, `sn.md.`), (4) missing `.lua.md` twin or missing `test/` suite, (5) invalid flavour `edition` or unknown kit/skill reference in `manifest.yaml`. Each control must fail `scripts/catalog.py` with a distinct diagnostic.
 
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P00-S01](https://github.com/ndx-au/sre-init/issues/1) | Document offline installs and check generated guidance | None |
-| [P00-S02](https://github.com/ndx-au/sre-init/issues/2) | Check exact kit membership and clean local validation | None |
-| [P00-S03](https://github.com/ndx-au/sre-init/issues/3) | Independently verify P00 exit gates | P00-S01, P00-S02 |
+Workslice mappings: *(pending composition)*
 
-### P01 — Make support claims reproducible in CI
+### P01 — Unified `--flavour` CLI pathway in `../sentinel` (Server & Companion)
 
-**M0 · Entry** — P00 passed. Identify the minimum declared in the manifest and a current supported harness build. Covers [Contributing](README.md#contributing), fix 6 and the audit compatibility gap.
+**M1 · Entry** — `P00` contract (`manifest.yaml` v2 schema in ADR 0003) established. Runs in an isolated Git worktree of `../sentinel` (`feat/sre-init-flavours`) so active `../sentinel/main` work is never disturbed. Covers audit blockers 3–4.
 
-Run public catalog, YAML and Lua twin checks on pull requests. Run licensed installation and per-kit checks in an authorized environment. Keep runtime credentials in the vault. Publish a versioned results table with a separate WordPress qualification status.
+Extend `../sentinel/internal/sreinit` to parse `manifest.yaml` v2 (`flavours:` with `edition`, `path`, `kits`, `skills`, preserving v1 `bundles:` fallback), implement `ListFlavours` and `InstallFlavour` (with edition safety, `flowcatalog.ValidateKits` pre-commit check, and pure-Go GitHub `.tar.gz` fallback when `git` is absent), and wire `--flavour <name>` (alias `--flavor`), `--list-flavours`, `--with-local <path>`, and `--ref <ref>` into **both** `cmd/sentinel` (Server) and `cmd/snlite` (Companion). Ensure flavour-provided `README.md` / `sentinel.yaml` are not shadowed by stale `internal/static/sre-init/` files. Push branch and open PR on `ndx-au/sentinel`.
 
-- **Exit** — On both builds, install each bundle independently and all four together, then add manual kits. Report every kit by name, including load failures. Require all 15 non-WordPress suites to load and pass with zero skips, at least the audited 55 passing cases and no validation errors for that set. Retain a failing WordPress result separately until M1 passes. A missing build leaves its compatibility claim unverified.
-- **Known-bad controls** — Remove a Lua twin, introduce a failing assertion, stop one kit during loading and omit one version run. Verify the relevant checks fail, later suites still run and the incomplete matrix cannot qualify a release.
+- **Exit** — `go test ./internal/sreinit/... ./cmd/snlite/... ./cmd/sentinel/commands/...` passes with 0 failures and 0 skips on the isolated worktree. `TestSnliteForbiddenImports` and `TestSnliteRejectsBeforeListen` pass. Stripped `snlite` (`CGO_ENABLED=0`) remains `<= 18 MiB`. Freshly built `sndev` and `snlitedev` support `--list-flavours`, `--flavour`, `--with-local`, and `--ref`. PR is pushed to `ndx-au/sentinel`.
+- **Known-bad controls** — (1) `snlite -p . sre init --flavour server-ops` rejected with edition error before writing project files, (2) unknown `--flavour nonexistent` exits non-zero on both binaries, (3) flavour containing a broken Lua flow (`function main()`) is rejected by `flowcatalog.ValidateKits`, (4) bad `--ref nonexistent-ref` fails cleanly without leaving partial files.
 
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P01-S01](https://github.com/ndx-au/sre-init/issues/4) | Enforce public catalog checks on pull requests | None |
-| [P01-S02](https://github.com/ndx-au/sre-init/issues/5) | Run all installed kits and report version coverage | None |
-| [P01-S03](https://github.com/ndx-au/sre-init/issues/6) | Qualify the minimum and current licensed builds | P01-S02 |
-| [P01-S04](https://github.com/ndx-au/sre-init/issues/7) | Independently verify P01 exit gates | P01-S01, P01-S02, P01-S03, P00-S03 |
+Workslice mappings: *(pending composition)*
 
-### P02 — Restore WordPress package and test compatibility
+### P02 — Core M7 flavours, shared kits, and M7/M8/M9 agent skills
 
-**M1 · Entry** — P01 passed with reproducible WordPress diagnostics. Covers [WordPress profiles](docs/wordpress.md) and fixes 2–4.
+**M2 · Entry** — `P00` `PHASE_CLEAN`. May execute in parallel with `P01` across disjoint tracks (`bare`+`companion`, `server-ops`+`fcms`, and `skills/`). Covers audit blockers 1–2 and major 5.
 
-Add both compatibility matrices and seven missing flow tests. Correct parameter binding in both repository modules. Record the shared-module maintenance decision, reconcile the Central ingress contract and resolve module and trigger discovery without disabling the schedule.
+Author the 4 core M7 flavours (`flavours/bare`, `flavours/companion`, `flavours/server-ops`, `flavours/fcms`), 3 single-source-of-truth M7 starter kits (`kits/agent.starter`, `kits/sn.ops-starter`, `kits/sn.fcms-site`) with full `fl/*.lua`, `fl/*.yaml` sidecars, `lib/*.lua`, `*.lua.md` twins, `test/*.yaml` fixtures, and `test/*_test.lua` unit tests, plus 6 rewritten M7/M8/M9 agent skills (`sre-core`, `sre-lua`, `sre-triggers`, `sre-config`, `sre-companion`, `sre-fcms`).
 
-- **Exit** — Both WordPress installs and the combined 13-kit install validate cleanly on the M0 matrix. All three WordPress suites load with zero failures or skips. Exercise all 17 Central and 63 Preview baseline cases plus the new flow cases. Verify database round trips, identical repository behavior and actual scheduled reconciliation.
-- **Known-bad controls** — Remove a required flow test, restore a scalar database binding, omit the agreed ingress field and disable the schedule. Require distinct failures in validation, database, contract and scheduled-run checks.
+- **Exit** — All 4 flavours, 3 kits, and 6 skills conform to ADR 0003 and pass `python3 scripts/catalog.py --controls` with 0 errors. Every kit has `lib/`, `fl/*.lua` returning `function(ctx)`, `*.lua.md` twins, and both `test/*.yaml` and `test/*_test.lua` suites. Zero retired pre-M7 API references remain in `kits/`, `flavours/`, `skills/`, or `.claude/rules/`.
+- **Known-bad controls** — Seed each `catalog.py` control against the populated tree (broken flow signature, retired `ctx.secret`, missing twin, missing test, invalid flavour kit ref) and confirm immediate detection.
 
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P02-S01](https://github.com/ndx-au/sre-init/issues/8) | Restore WordPress package discovery and Central contracts | None |
-| [P02-S02](https://github.com/ndx-au/sre-init/issues/9) | Align Preview and Edge database contracts | None |
-| [P02-S03](https://github.com/ndx-au/sre-init/issues/10) | Qualify WordPress installations and scheduled replay on both builds | P02-S01, P02-S02 |
-| [P02-S04](https://github.com/ndx-au/sre-init/issues/11) | Independently verify P02 exit gates | P02-S01, P02-S02, P02-S03, P01-S04 |
+Workslice mappings: *(pending composition)*
 
-### P03 — Protect replay progress across failures
+### P03 — Live cross-edition qualification (`sndev` & `snlitedev`) and release readiness
 
-**M1 · Entry** — P02 passed. Prepare an ordered event feed and a disposable store. Covers fix 1 and the audit reliability gap.
+**M2 · Entry** — `P01` and `P02` `PHASE_CLEAN`. Covers audit blockers 1–4 and release qualification.
 
-Define deletion and unknown-event handling. Advance acknowledgement only through contiguous successful work. Report attempted run, successful sequence, retries and failed sequence separately.
+Rewrite `scripts/check-install.py` and `scripts/qualify.py` for v2 flavours and both Sentinel editions. Build fresh `sndev` and `snlitedev` from `P01`'s verified branch into `/mnt/build/`, run full clean-room init → validate → test → link/skill checks for all 4 flavours on `sndev` and `bare`+`companion` on `snlitedev` (including `snlitedev audit`), execute all known-bad controls, update `SUPPORT.md` and `README.md` with observed evidence, verify clean public-repo hygiene, and confirm green hosted GitHub Actions CI on `main`.
 
-- **Exit** — Deliver events 1–3, fail the fetch for 2 and observe a failed run with cursor 1. Restart, recover and redeliver the page. Require cursor 3, correct final content and one effective change per event. Repeat with a page fetch failure and interruption between write and acknowledgement. Verify outcomes through supported APIs.
-- **Known-bad controls** — Advance past 2, report a failed page as successful, and replay a write without deduplication in separate fixtures. The same checks must detect lost work, false success and duplicate effects.
+- **Exit** — `scripts/check-install.py --controls --sndev <bin> --snlite <bin>` and `scripts/qualify.py --sndev <bin> --snlite <bin>` exit `0`: all 4 flavours install, validate with 0 errors/warnings, resolve all links/skills, and pass non-zero deterministic tests (`agent.starter`, `sn.ops-starter`, `sn.fcms-site`); `snlitedev` installs, validates, tests, and audits `bare` and `companion` cleanly; all known-bad controls fail for their expected reasons; hosted GitHub Actions `catalog.yml` is green on `main`.
+- **Known-bad controls** — (1) `snlitedev` rejects `server-ops` and `fcms` (`edition: server`), (2) unknown flavour rejected on both binaries, (3) seeded failing assertion in `test/*.yaml` fails `sre test`, (4) seeded pre-M7 flow fails `sre init` / `sre validate`, (5) seeded broken Markdown link in a flavour README fails `check-install.py`.
 
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P03-S01](https://github.com/ndx-au/sre-init/issues/15) | Make replay acknowledgement contiguous and observable | None |
-| [P03-S02](https://github.com/ndx-au/sre-init/issues/16) | Verify restart recovery through supported APIs | P03-S01 |
-| [P03-S03](https://github.com/ndx-au/sre-init/issues/17) | Independently verify P03 exit gates | P03-S01, P03-S02, P02-S04 |
+Workslice mappings: *(pending composition)*
 
-### P04 — Qualify the full WordPress workflow
+---
 
-**M1 · Entry** — P03 passed. Arrange a disposable WordPress origin with the supported plugin, licensed harness instances and test storage. Covers [WordPress operations](docs/wordpress.md) and fixes 1–4.
+## Retired v1 Plan History (Pre-M7, Superseded 2026-12-27)
 
-- **Exit** — Verify an unconfigured vault gives an actionable failure before external writes. Configure through the API. Publish content and media, preview a change, promote it, interrupt delivery, update and delete content, then recover through scheduled replay. Compare visible content, media and deletion state with the origin after each stage. Require two consecutive clean runs, zero missing or duplicate changes and no unresolved M1 defects. Attach evidence before changing support labels.
-- **Known-bad controls** — Leave the vault unavailable for the positive trial, suppress recovery after a confirmed delivery gap and retain a deleted item. Each must prevent qualification.
-
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P04-S01](https://github.com/ndx-au/sre-init/issues/18) | Prepare a repeatable WordPress trial and acceptance checks | None |
-| [P04-S02](https://github.com/ndx-au/sre-init/issues/19) | Run two live central, preview and edge trials | P04-S01 |
-| [P04-S03](https://github.com/ndx-au/sre-init/issues/20) | Independently verify P04 exit gates | P04-S01, P04-S02, P03-S03 |
-
-### P05 — Evaluate upgrades on customized projects
-
-**M2 · Entry** — P01 passed. Obtain two tagged template versions and a disposable project with an edited Lua file, its twin and unrelated local work. Covers [Project versioning](README.md#project-versioning) and the [Copier comparison](docs/overhaul-audit.md#viability--external-ecosystem-research).
-
-Compare a native update procedure with a local Copier trial on the same inputs. Record provenance, conflicts, dependencies and operator steps in a decision record. Document the chosen procedure or retain manual updates if neither qualifies.
-
-- **Exit** — Preview all changed paths before writing. Preserve unrelated work byte for byte, require explicit resolution of overlapping edits, validate and run affected suites after upgrade, then demonstrate rollback to the starting file hashes. A second application of the same resolved update produces no diff.
-- **Known-bad controls** — Hide an overwrite from the preview, silently replace a customized twin and omit a file from rollback. Require the preview, preservation and rollback checks to catch each defect. Withhold upgrade support if any control escapes.
-
-| Slice | Outcome | Requires |
-|---|---|---|
-| [P05-S01](https://github.com/ndx-au/sre-init/issues/12) | Compare a native update and Copier on identical project edits | None |
-| [P05-S02](https://github.com/ndx-au/sre-init/issues/13) | Qualify upgrades against two released template tags | P05-S01 |
-| [P05-S03](https://github.com/ndx-au/sre-init/issues/14) | Independently verify P05 exit gates | P05-S01, P05-S02, P01-S04 |
+The v1 roadmap (`733980e` → `f6704ac`) targeted pre-M7 Sentinel `v0.3.0`/`v0.5.0` and legacy WordPress/bundle kits (`#1`–`#20`). Closed issues `#1`–`#5`, `#8`–`#9`, `#12`, `#15`–`#16`, `#18`–`#19` remain preserved in GitHub history and `.progress/milestone/M000.001`–`M002.004`. Open issues `#6`, `#7`, `#10`, `#11`, `#13`, `#14`, `#17`, `#20` were closed as `not_planned` (superseded by this v2 overhaul) and legacy `phase-fix-P01.md`–`P05.md` / `full-auto-exit.md` were retired.
