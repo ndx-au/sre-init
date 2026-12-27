@@ -1,6 +1,0 @@
-name: sn.core-rag
-description: Standard RAG starter kit with ingestion, retrieval wrappers, and citation rendering.
-namespace: sn
-kit-name: core-rag
-version: "1.0.0"
-author: "Sentinel"

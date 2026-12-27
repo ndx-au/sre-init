@@ -3,3 +3,6 @@ LOCAL.md
 
 # Local Python tooling
 __pycache__/
+
+# Local multi-LLM chat transcripts
+.chat/

@@ -15,7 +15,7 @@ Accept one optional standalone `map:<path>` anywhere in the invocation. Remove i
 
 Read the workspace `../AGENTS.md` first if it exists.
 
-Starter kits and skills for Sentinel Runtime Environments. The harness is a separate project. Read the [README](README.md) and the [SRE core skill](skills/sre-core/SKILL.md).
+Starter kits and skills for Sentinel Runtime Environments. The harness is a separate project. Read the [README](README.md) and [skills orientation](skills/AGENTS.md).
 
 - Validate an applicable SRE with `sentinel sre validate -p .`. Test touched kits with the harness and keep source and bundle twins consistent.
 - Use the harness HTTP API for runtime state and the vault for credentials.

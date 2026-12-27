@@ -1,136 +1,57 @@
 # sre-init
 
-**Starter kits, bundles, and agent skills** for Sentinel Runtime Environments (SREs).
+**Multi-flavour boilerplate SRE monorepo** for Sentinel Runtime Environments (M7+), serving both **Sentinel Server** (`sentinel` / `snprod` / `sndev`) and **Sentinel Companion** (`snlite` / `snlitedev`).
 
-The Sentinel harness is distributed separately under license from NDX. This repository is **open-source template content** (MIT) that `sentinel sre init` copies into new projects — kits, skills, and operator docs without `.git/` metadata from this repo.
+The Sentinel harness is distributed separately under license from NDX. This repository is **open-source template content** (MIT) consumed by `sentinel sre init --flavour <name>` and `snlite sre init --flavour <name>`.
 
----
-
-## Operator's Manual
-
-Full documentation for running and extending Sentinel lives in **[`docs/`](docs/README.md)** — an operator-focused manual derived from Sentinel product docs (not harness internals).
-
-| Start here | Topic |
-|------------|--------|
-| [Getting started](docs/getting-started.md) | Install, init, first flow |
-| [Core concepts](docs/concepts.md) | SRE, kits, flows, triggers |
-| [CLI reference](docs/cli.md) | Commands you use daily |
-| [Writing flows](docs/writing-flows.md) | Lua, APIs, patterns |
-| [Kits and bundles](docs/kits-and-bundles.md) | What ships in this repo |
-| [Troubleshooting](docs/troubleshooting.md) | Common fixes |
-
-Bookmark: [docs/README.md](docs/README.md) for the complete table of contents.
+For the full Sentinel harness, Lua M7 runtime, CLI, Control v2, and Companion documentation, see **[docs.ndx-sentinel.com](https://docs.ndx-sentinel.com)**.
 
 ---
 
-## Quick start
+## Architecture (v2)
 
-For an offline install, set `SRE_INIT` to the absolute path of this checkout. In an empty directory choose **one** command. The local path selects a source. Use a bundle selector to include kits in these examples.
+`sre-init` uses a two-layer monorepo layout defined in [ADR 0003](docs/decisions/0003-multi-flavour-monorepo.md):
+
+```text
+flavours/<slug>/   Thin SRE skeletons (sentinel.yaml, README.md, optional shared/)
+kits/<ns.name>/    Single-source-of-truth reusable M7 kits (fl/, lib/, test/)
+skills/<name>/     Slim M7/M8/M9 agent skills → .claude/skills/<name>/SKILL.md
+manifest.yaml      schema_version: 2 catalog (flavours, editions, kit & skill composition)
+docs/              Catalog docs, overhaul audit, and ADRs
+scripts/           Static catalog validator (catalog.py) and cross-edition qualification
+```
+
+Every flavour declares an `edition` (`companion`, `server`, or `both`). Sentinel Companion (`snlite`) allows `companion` and `both` flavours and fails closed on `server`-only flavours.
+
+---
+
+## Planned v2 Flavours
+
+Populated in `P02` per [ROADMAP.md](ROADMAP.md):
+
+| Flavour | Edition | Purpose |
+|---|---|---|
+| `bare` | `both` | Minimal empty SRE with M7 layout and agent guidance |
+| `companion` | `companion` | Personal Yin-Yang Companion SRE for `snlite` + AI harnesses (`snlite mcp`, Control v2) |
+| `server-ops` | `server` | Server automation SRE with cron, webhook, and event sidecars |
+| `fcms` | `server` | File CMS website SRE with Markdown content, templates, and git-sync |
+
+WordPress flavours (`wp-central`, `wp-preview`, `wp-edge`) are explicitly deferred from the v2 baseline (see [ADR 0003](docs/decisions/0003-multi-flavour-monorepo.md)).
+
+---
+
+## Validation & Contributing
+
+Run the static M7 catalog validator and known-bad control self-tests (requires Python 3 and PyYAML):
 
 ```bash
-# Bare scaffold (zero kits)
-sentinel sre init -p . --with-local "$SRE_INIT" -n
-# Core automation (five kits)
-sentinel sre init -p . --with-local "$SRE_INIT" --with-bundle core -n
-# Examples (five kits)
-sentinel sre init -p . --with-local "$SRE_INIT" --with-bundle examples -n
+python3 scripts/catalog.py --controls
 ```
 
-Complete the offline install in the same directory. Some builds generate an older README linking to missing files. Keep the manual and manifest alongside it. These commands only create missing destinations in a fresh project.
+See [docs/README.md](docs/README.md), [SUPPORT.md](SUPPORT.md), and the [overhaul audit](docs/overhaul-audit.md) for catalog documentation and compatibility notes.
 
-```bash
-if [ ! -e docs ] && [ ! -L docs ]; then cp -R "$SRE_INIT/docs" .; fi
-if [ ! -e manifest.yaml ] && [ ! -L manifest.yaml ]; then cp "$SRE_INIT/manifest.yaml" .; fi
-sentinel sre validate -p .
-```
+Source contributors should read [AGENTS.md](AGENTS.md), [AGENT-REFERENCE.md](AGENT-REFERENCE.md), the [roadmap](ROADMAP.md), and the [progress log specification](.progress/README.md).
 
-Check the kit count **and names** against the table below. Validation can succeed with zero kits. For a network install, use `sentinel sre init -p . --with-bundle core`. See [Getting started](docs/getting-started.md) for startup.
-
-**WordPress is unqualified.** Validation, replay recovery and the live workflow still need qualification. Use disposable projects for trials.
-
-```bash
-sentinel sre init -p central --wp-central
-sentinel sre init -p edge --wp-edge
-```
-
-See [WordPress guide](docs/wordpress.md).
-
----
-
-## Bundles
-
-Defined in [`manifest.yaml`](manifest.yaml). Requires harness `>= requires_harness` (currently `>=0.3.0`).
-
-| Bundle | Kits |
-|--------|------|
-| `core` | sn.core-agent, sn.core-rag, sn.telemetry, sn.tools-http, sn.supervisor |
-| `examples` | sn.eg-support, sn.eg-itops, sn.eg-rag-chat, sn.example-support, sn.example-itops |
-| `wp-central` | sn.wp-central, sn.wp-preview |
-| `wp-edge` | sn.wp-edge |
-
-The `sn.telemetry` expiration notice returns a stub with `configured=false`. It sends no email.
-
-Kits present in `kits/` but not in a bundle can be copied manually — see [Kits and bundles](docs/kits-and-bundles.md).
-
----
-
-## Agent skills
-
-Installed to `.claude/skills/` when you use `--with-bundle` or `bundle install`:
-
-| Skill | Use when |
-|-------|----------|
-| `sre-lua` | Flows, sandbox, `sn.*` / `ctx` APIs |
-| `sre-triggers` | Cron, webhooks, events, forms |
-| `sre-forms` | Form YAML and submission wiring |
-| `sre-config` | `sentinel.yaml` vs `.sentinel/config.json` |
-| `sre-n8n-converter` | Migrating n8n exports to kits |
-
-Check the generated `CLAUDE.md` for agent guidance and the manual above for operator details.
-
----
-
-## Repository layout
-
-```
-docs/           Operator manual (copy separately for offline use)
-kits/           Starter and example kits
-skills/         Agent skills → .claude/skills/ on bundle install
-manifest.yaml   Bundle definitions and harness compatibility
-CLAUDE.md       Short agent orientation
-README.md       Source guide (the generated project README may differ)
-```
-
-Check the [compatibility audit](docs/overhaul-audit.md) for gaps in test and documentation coverage.
-
----
-
-## Project versioning
-
-New projects get `sentinel.yaml` with:
-
-- `version` — your project semver (default `0.1.0`)
-- `sre_init_version` — template set version from this repo when kits/skills are installed
-
----
-
-## Releases
-
-Tagged at [github.com/ndx-au/sre-init/releases](https://github.com/ndx-au/sre-init/releases). The Sentinel harness resolves kits from this repository at runtime (git, marketplace, or `--with-local`).
-
-When Sentinel behavior changes, update the matching page under [`docs/`](docs/README.md).
-
----
-
-## Contributing
-
-See [compatibility checks](SUPPORT.md) for the licensed support matrix and public CI commands.
-
-- With Python 3, PyYAML and Sentinel installed, run `python3 scripts/check-install.py --controls` to test fresh projects and failure cases. Use `--sentinel /path/to/binary` to select a harness.
-- Run `sentinel sre validate -p .` in each initialized project before opening a PR.
-- Keep operator documentation in `docs/`; do not commit local maintainer notes (`LOCAL.md` is gitignored).
-
-Source contributors should read [AGENTS.md](AGENTS.md), the [roadmap](ROADMAP.md) and the [progress log specification](.progress/README.md).
 ---
 
 ## Attribution
